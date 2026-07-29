@@ -1,0 +1,27 @@
+# Core Dependencies
+/vendor/
+
+# Environment and Secrets
+.env
+.env.local
+.env.*.local
+*.bak
+*.conf
+
+# Logging and Testing
+*.log
+/phpunit.result.cache
+/.phpunit.cache/
+/tests/_output/
+
+# Build and Frontend Tools (if applicable)
+/node_modules/
+/public/build/
+/public/storage
+/dist/
+
+# IDEs and System Files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
