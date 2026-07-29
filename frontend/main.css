@@ -1,0 +1,97 @@
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0b001b;
+  overflow-x: hidden;
+  overflow-y: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+.box {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wave {
+  opacity: 0.8;
+  position: absolute;
+  top: -120%;         
+  left: 50%;
+  background-color: #53ebe4;
+  width: 160%;
+  height: 140%;
+  margin-left: -80%;
+  border-radius: 0 0 45% 45% / 0 0 25% 25%;
+  transform-origin: 50% 0%;
+  animation: drift 60000ms infinite linear;
+}
+
+.wave.-two {
+  top: -75%;             
+  width: 150%;
+  height: 130%;
+  margin-left: -75%;
+  background: #e13a6a;
+  opacity: .85;
+  animation: drift 45000ms infinite linear reverse;
+}
+
+.wave.-three {
+  top: -70%;           
+  width: 140%;
+  height: 120%;
+  margin-left: -70%;
+  background-color: #c1115a;
+  opacity: .8;
+  animation: drift 75000ms infinite linear;
+}
+
+.wave.-four {
+  top: -65%;             
+  width: 130%;
+  height: 110%;
+  margin-left: -65%;
+  background-color: #e46a87;
+  opacity: .75;
+  animation: drift 55000ms infinite linear reverse;
+}
+
+.wave.-five {
+  top: -60%;              
+  width: 120%;
+  height: 100%;
+  margin-left: -60%;
+  background-color: #084f64;
+  opacity: .7;
+  animation: drift 65000ms infinite linear;
+}
+
+.wave.-six {
+  top: -55%;       
+  width: 110%;
+  height: 90%;
+  margin-left: -55%;
+  background: #0f9595;
+  opacity: .9;
+  animation: drift 40000ms infinite linear reverse;
+}
+
+.box:after {
+  content: '';
+  display: block;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes drift {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
