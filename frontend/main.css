@@ -1,3 +1,8 @@
+* {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+}
+
 .loginPage {
   margin: 0;
   padding: 0;
@@ -7,6 +12,88 @@
   height: 100vh;
   width: 100vw;
 
+}
+
+.pageBG {
+  margin: 0;
+  padding: 0;
+  background: #09173C;
+  background: linear-gradient(180deg, rgba(9, 23, 60, 1) 0%, rgba(9, 0, 25, 1) 100%);
+  min-height: 100vh;
+}
+
+.profileImagesContainer {
+  margin: 0;
+  padding: 0;
+}
+
+.imgContainer {
+  height: 30vh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.headerImg {
+  width: 100%;
+  height: auto;
+}
+
+.profileIconContainer {
+  top: 15%;
+  position: absolute;
+  height: 15rem;
+  width: 15rem;
+}
+
+.profileIcon {
+  height: 100%;
+  width: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profileButtonsContainer {
+  button {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    border-color: #e13a6a;
+    background-color: #0b001b;
+
+    i {
+      color: #e13a6a;
+    }
+  }
+}
+
+
+
+.profileInfoContainer {
+  h2 {
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  h3 {
+    color: #53ebe4;
+    font-size: 1.5rem;
+  }
+
+  p {
+    color: #e4e4e4;
+    text-align: center;
+    font-size: 17px;
+  }
+}
+
+.achievementsContainer {
+  h2 {
+    color: #fff;
+    margin-bottom: 1rem;
+  }
 }
 
 .loginContainer {
@@ -69,7 +156,7 @@
 
 
 h1 {
-  color: #fff;
+  color: #fff !important;
   font-family: "Geom", sans-serif;
   font-optical-sizing: auto;
   font-weight: bold;
@@ -103,7 +190,7 @@ h1 {
   color: #fff;
 }
 
-.swapPage{
+.swapPage {
   color: #53ebe4;
 }
 
@@ -213,14 +300,36 @@ h1 {
   }
 }
 
-.burgerWrapper {
+.burgerBtnWrapper {
   position: relative;
+}
+
+.editProfileButton {
+  border: 2px solid #c1115a;
+  transition: border 0.2s ease, transform 0.2s ease;
+}
+
+.editProfileButton:hover {
+  border: 2px solid #53ebe4;
+  transform: scale(1.05);
+
+  i {
+    color: #53ebe4;
+  }
+}
+
+.editProfileButton:active {
+  border: 2px solid #53ebe4;
+  transform: scale(0.95);
+
+  i {
+    color: #53ebe4;
+  }
 }
 
 .burgerMenu {
   display: none;
   position: absolute;
-  top: 100%;
   left: 0;
   background: #09173C;
   border: 1px solid #c1115a;
@@ -228,20 +337,264 @@ h1 {
   padding: 0.5rem 0;
   min-width: 150px;
   z-index: 20;
+  margin-left: 1rem;
+  position-anchor: --my-anchor-btn;
+  top: anchor(top);
+  left: anchor(right);
+  color: #fff;
+
+  .active {
+    color: #53ebe4;
+    border: 1px solid #53ebe4;
+    margin: 0 1rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: all 0.3s ease-in-out 0s;
+  }
+
+  a {
+    color: #fff;
+    transition: all 0.3s ease-in-out 0s;
+  }
+
+  a:hover {
+    color: #53ebe4;
+    margin: 0 1rem;
+  }
+
+}
+
+.burgerBtn {
+  anchor-name: --my-anchor-btn;
+  border: 2px solid #c1115a;
+  transition: border 0.2s ease, transform 0.2s ease;
+}
+
+.burgerBtn:active {
+  border: 2px solid #53ebe4;
+  transform: scale(0.95);
+
+  i {
+    color: #53ebe4;
+  }
+
+}
+
+.burgerBtn:hover {
+  border: 2px solid #53ebe4;
+  transform: scale(1.05);
+
+  i {
+    color: #53ebe4;
+  }
 }
 
 .burgerMenu.show {
   display: block;
 }
 
-.burgerMenu .nav-link {
-  color: #d8d8d8;
-  padding: 0.5rem 1rem;
+/* slider */
+.slider {
+  height: 400px;
 }
 
-.burgerMenu .nav-link.active {
-  color: #53ebe4;
-  border: 1px solid #53ebe4;
-  border-radius: 0.3rem;
-  margin: 0 0.5rem;
+/* slider-cards */
+.slide-card {
+  width: 300px;
+  background-color: transparent;
+
+  .achievementTitle {
+    color: #fff;
+  }
+
+  .achievementBody {
+    color: #53ebe4;
+  }
+
+  .achievementDate {
+    color: #0f9595;
+  }
 }
+
+.achievementImage {
+  border-radius: 50%;
+  width: 15rem;
+  height: 15rem;
+  overflow: hidden;
+
+  img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+
+}
+
+/* slider-arrows */
+.arrow {
+  width: 3rem;
+  height: 3rem;
+  background-color: #0b001b;
+  border: 2px solid #c1115a !important;
+  border-radius: 50%;
+
+  i {
+    color: #c1115a;
+  }
+}
+
+.arrow:hover {
+  border: 2px solid #53ebe4 !important;
+  cursor: pointer;
+
+  i {
+    color: #53ebe4;
+  }
+}
+
+.arrow:active {
+  border: 2px solid #53ebe4 !important;
+  cursor: pointer;
+
+  i {
+    color: #53ebe4;
+  }
+}
+
+.headerImgPosts {
+  width: 100%;
+  object-fit: cover;
+  filter: brightness(80%);
+}
+
+.centeredHeaderText {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+}
+
+.floatingButton {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  margin: 3rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  z-index: 1000;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  border: 2px solid #c1115a;
+  background-color: #e13a6a;
+
+  i {
+    color: #0b001b;
+    transition: all 0.3s ease-in-out 0s;
+    ;
+  }
+}
+
+.floatingButton:hover {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  border: 2px solid #0f9595;
+  background-color: #53ebe4;
+  transform: scale(1.05);
+
+  i {
+    color: #0b001b;
+    transform: rotate(90deg);
+    transition: all 0.3s ease-in-out 0s;
+  }
+}
+
+.floatingButton:active {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  border: 2px solid #0f9595;
+  background-color: #53ebe4;
+  transform: scale(0.95);
+
+}
+
+.postCard {
+  background-color: #0b001b;
+  width: 100%;
+  color: #fff;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: all 0.2s ease 0s;
+  margin: 1rem 0;
+  border: 2px solid #084f64;
+
+  h4 {
+    color: #53ebe4;
+    margin-bottom: 1.5rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .bodyPreview {
+    margin-bottom: 2rem;
+  }
+
+  .commentIcon {
+    color: #53ebe4;
+
+    i {
+      color: #53ebe4;
+    }
+  }
+
+  .heartIcon {
+    color: #e46a87;
+
+    i {
+      color: #e46a87;
+    }
+  }
+
+  .bookmarkIcon {
+    color: #ac5aaf;
+
+    i {
+      color: #ac5aaf;
+    }
+  }
+}
+
+.postCard:active {
+  transform: scale(0.95);
+  border: 2px solid #53ebe4;
+}
+
+.postCard:hover {
+  transform: scale(1.005);
+  border: 2px solid #53ebe4;
+}
+
+.profileImageNav {
+  height: 2rem;
+  width: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* .navbar {
+  background-color: #09173C;
+  color: #fff;
+
+  .nav-link {
+    color: #fff;
+  }
+
+  .nav-link .active{
+    color: #53ebe4;
+    font-weight: 600;
+  }
+} */
