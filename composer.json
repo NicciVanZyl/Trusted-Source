@@ -1,0 +1,6 @@
+{
+    "require": {
+        "cloudinary/cloudinary_php": "*",
+        "snapappointments/bootstrap-select": "1.14.0-beta3"
+    }
+}

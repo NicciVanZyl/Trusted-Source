@@ -16,27 +16,28 @@
 
 <body class="pageBG">
 
-    <?php 
+    <?php
     include '../components/navbar.php';
-    renderNavbar();
+    include '../components/createPostModal.php';
+    RenderModal();
     ?>
 
     <div class='burgerMenu' id='burgerMenu'>
         <ul class='nav flex-column' id='profileTabs'>
             <li class='nav-item'>
-                <a class='nav-link' data-bs-toggle='tab' href='#profileTab'>Profile</a>
+                <a class='nav-link active' data-bs-toggle='tab' href='#profileTab'>Profile</a>
             </li>
             <li class='nav-item'>
-                <a class='nav-link ' data-bs-toggle='tab' href='#postsTab'>Posts</a>
+                <a class='nav-link' data-bs-toggle='tab' href='#postsTab'>Posts</a>
             </li>
             <li class='nav-item'>
-                <a class='nav-link active' data-bs-toggle='tab' href='#savedTab'>Saved</a>
+                <a class='nav-link' data-bs-toggle='tab' href='#savedTab'>Saved</a>
             </li>
         </ul>
     </div>
 
     <div class="tab-content">
-        <div class="tab-pane fade  " id="profileTab">
+        <div class="tab-pane fade show active" id="profileTab">
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
@@ -110,11 +111,10 @@
 
         <div class="tab-pane fade" id="postsTab">
             <div class="container-fluid profileContainer">
-                <button class="floatingButton "><i class="fa-solid fa-plus fa-lg"></i></button>
+                <button class="floatingButton " data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus fa-lg"></i></button>
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
                         <div class="imgContainer p-0">
-                            <img class="headerImgPosts" src="../assets/placeholder images/image.png">
                             <h1 class="centeredHeaderText">Your Posts</h1>
                         </div>
                     </div>
@@ -136,12 +136,11 @@
             </div>
         </div>
 
-        <div class="tab-pane fade  show active" id="savedTab">
+        <div class="tab-pane fade " id="savedTab">
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                        <div class="imgContainer p-0">
-                            <img class="headerImgPosts" src="../assets/placeholder images/image.png">
+                        <div class="imgContainer p-0">                            
                             <h1 class="centeredHeaderText">Your Saves</h1>
                         </div>
                     </div>
@@ -166,7 +165,6 @@
 
     <script src="../js/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-
     <script src="../script.js"></script>
 
 </body>

@@ -12,9 +12,30 @@
     <link rel="stylesheet" href="../main.css">
 </head>
 
-<body>
-   
-
+<body class="pageBG">
+    <?php
+    include '../components/navbar.php';
+    include '../components/createPostModal.php';
+    RenderModal();
+    ?>
+    <div class="container-fluid profileContainer">
+        <div class="row profileImagesContainer">
+            <div class="col-sm-12 d-flex flex-column align-items-center p-0">
+                <div class="imgContainer p-0">
+                    <h1 class="centeredHeaderText">Welcome to Trusted Source</h1>
+                </div>
+            </div>
+        </div>
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <?php require_once '../components/postCardProfile.php';
+                renderPostCard();
+                renderPostCard();
+                renderPostCard();
+                ?>
+            </div>
+        </div>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
 </body>
 

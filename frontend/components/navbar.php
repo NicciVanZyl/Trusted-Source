@@ -8,51 +8,50 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
-    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous"> -->
     <script src="https://kit.fontawesome.com/ff10207f5c.js" crossorigin="anonymous"></script>
 </head>
 
 <body>
 
-    <?php function renderNavbar()
-    {
+    <?php
+    // Get the current page filename to highlight the active link
+    $current_page = basename($_SERVER['SCRIPT_NAME']);
+
     ?>
-        <nav class="navbar navbar-expand-lg bg-body-tertiary">
-            <div class="container-fluid">
-                <a class="navbar-brand" href="#">Navbar</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNavDropdown">
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link active" aria-current="page" href="#">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Features</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="#">Pricing</a>
-                        </li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                Dropdown link
-                            </a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="#">Action</a></li>
-                                <li><a class="dropdown-item" href="#">Another action</a></li>
-                                <li><a class="dropdown-item" href="#">Something else here</a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
+    <nav class="navbar">
+        <div class="nav-logo mx-3">
+            <a href="../index.php">TS</a>
+        </div>
+        <ul class="nav-links justify-content-between align-items-center" id="navLinks">
+            <li>
+                <a href="../pages/home.php" class="<?php echo ($current_page == 'home.php') ? 'active' : ''; ?>">Home</a>
+            </li>
+            <li>
+                <a href="../pages/posts.php" class="<?php echo ($current_page == 'posts.php') ? 'active' : ''; ?>">Posts</a>
+            </li>
+            <li>
+                <a href="../pages/archive.php" class="<?php echo ($current_page == 'archive.php') ? 'active' : ''; ?>">Archive</a>
+            </li>
+            <div class="d-flex ms-lg-auto flex-column flex-lg-row gap-4 align-items-center">
+                <li>
+                    <a data-bs-toggle="modal" data-bs-target="#createModal">Create a Post</a>
+                </li>
+                <li>
+                    <a href="profile.php" class="<?php echo ($current_page == 'profile.php') ? 'active' : ''; ?> navImg"><img class="profileImageNav" src="../assets/placeholder images/1345122.jpeg"></a>
+                </li>
             </div>
-        </nav>
-    <?php }
-    ?>
+
+        </ul>
+        <!-- Hamburger Menu -->
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+
+    </nav>
 
 
-    <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script> -->
 </body>
 
 </html>
