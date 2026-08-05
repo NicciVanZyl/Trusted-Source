@@ -1,6 +1,7 @@
 * {
   font-family: "Poppins", sans-serif;
   font-weight: 400;
+  color: #fff;
 }
 
 .loginPage {
@@ -124,6 +125,8 @@
   background-color: #c1115a;
   border: none;
   z-index: 0;
+  text-decoration: none;
+  text-align: center;
 }
 
 .loginButton:after {
@@ -535,7 +538,6 @@ h1 {
   text-decoration: none;
   transition: all 0.2s ease 0s;
   margin: 1rem 0;
-  border: 2px solid #084f64;
 
   h4 {
     color: #53ebe4;
@@ -575,14 +577,428 @@ h1 {
   }
 }
 
-.postCard:active {
+.commentBox {
+  background-color: #0b001b;
+  border-radius: 0.5rem;
+  padding: 1rem 2rem;
+  border: 2px solid #084f64;
+
+  p {
+    color: #fff;
+    font-size: 20px;
+  }
+
+  .createComment::placeholder {
+    color: #d8d8d8;
+  }
+
+  .createCommentPost {
+    background-color: #53ebe4;
+    border-radius: 0.5rem;
+    border: 2px solid #53ebe4;
+    color: #0b001b;
+    padding: 0.5rem 2rem;
+    font-weight: 400;
+    transition: all 0.3s ease;
+  }
+
+  .createCommentPost:hover {
+    background-color: #c1115a;
+    border: 2px solid #c1115a;
+    font-weight: 500;
+    color: #d8d8d8;
+    transform: scale(1.05);
+  }
+
+  .createCommentPost:active {
+    background-color: #c1115a;
+    border: 2px solid #c1115a;
+    font-weight: 500;
+    transform: scale(0.95);
+  }
+
+  .createCommentCancel {
+    background-color: transparent;
+    border-radius: 0.5rem;
+    border: 2px solid #53ebe4;
+    color: #fff;
+    padding: 0.5rem 2rem;
+    transition: all 0.3s ease;
+  }
+
+  .createCommentCancel:hover {
+    border: 2px solid #c1115a;
+    font-weight: 500;
+    transform: scale(1.05);
+  }
+
+  .createCommentCancel:active {
+    border: 2px solid #c1115a;
+    font-weight: 500;
+    transform: scale(0.95);
+  }
+
+}
+
+h3 {
+  color: #fff !important;
+  font-family: 'Geom', sans-serif;
+}
+
+.commentCard {
+  background-color: #0b001b;
+  width: 100%;
+  color: #fff;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: all 0.2s ease 0s;
+  margin: 1rem 0;
+  border: 2px solid #084f64;
+
+  h4 {
+    color: #53ebe4;
+    margin-bottom: 1.5rem;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .bodyPreview {
+    margin-bottom: 2rem;
+  }
+
+  .commentIcon {
+    color: #53ebe4;
+
+    i {
+
+      color: #53ebe4;
+    }
+  }
+
+  .replyButton {
+    background: none;
+    border: none;
+    transition: color 0.3s ease;
+
+    i {
+      transition: color 0.3s ease;
+    }
+  }
+
+  .replyButton:hover {
+    color: #0f9595;
+
+    i {
+      color: #0f9595;
+    }
+  }
+}
+
+.replyBox {
+  display: block;
+}
+
+.imageContainer {
+  width: 100%;
+}
+
+/* Target the carousel item container */
+.carousel-inner .carousel-item {
+  height: 500px; /* Set your desired fixed height here */
+}
+
+/* Force images to fill the container without stretching */
+.carousel-inner .carousel-item img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover; /* Crops image cleanly to fit the aspect ratio */
+  object-position: center; /* Centers the focal point */
+}
+
+.subComment {
+  margin-left: 1rem;
+}
+
+.postDetailsPoster {
+  font-family: 'Geom', sans-serif;
+  color: #53ebe4;
+}
+
+.postBody {
+  font-size: 17px;
+}
+
+.IconButtonsComment {
+  background-color: transparent;
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+  box-shadow: none;
+  border: none !important;
+  padding: 1%;
+
+}
+
+.commentLike {
+  margin: 0 0.5rem !important;
+  font-size: 16px !important;
+  color: #e46a87 !important;
+}
+
+.commentReply {
+  resize: vertical;
+}
+
+.commentReply::placeholder {
+  color: #d8d8d8 !important;
+}
+
+.commentPost {
+  background-color: #53ebe4;
+  border-radius: 0.5rem;
+  border: 2px solid #53ebe4;
+  color: #0b001b;
+  padding: 0.5rem 2rem;
+  font-weight: 400;
+  transition: all 0.3s ease;
+}
+
+.commentPost:hover {
+  background-color: #c1115a;
+  border: 2px solid #c1115a;
+  font-weight: 500;
+  color: #d8d8d8;
+  transform: scale(1.05);
+}
+
+.commentPost:active {
+  background-color: #c1115a;
+  border: 2px solid #c1115a;
+  font-weight: 500;
+  transform: scale(0.95);
+}
+
+.commentCancel {
+  background-color: transparent;
+  border-radius: 0.5rem;
+  border: 2px solid #53ebe4;
+  color: #fff;
+  padding: 0.5rem 2rem;
+  transition: all 0.3s ease;
+}
+
+.commentCancel:hover {
+  border: 2px solid #c1115a;
+  font-weight: 500;
+  transform: scale(1.05);
+}
+
+.commentCancel:active {
+  border: 2px solid #c1115a;
+  font-weight: 500;
+  transform: scale(0.95);
+}
+
+.replyHidden {
+  display: none;
+}
+
+.archiveCards {
+  border: 2px solid #e46a87;
+  transition: all 0.2s ease 0s;
+}
+
+.archiveCards:hover {
+  transform: scale(1.005);
+  border: 2px solid #c1115a;
+}
+
+.archiveCards:active {
+  transform: scale(0.95);
+  border: 2px solid #c1115a;
+}
+
+.activeCards {
+  border: 2px solid #0f9595;
+  transition: all 0.2s ease 0s;
+}
+
+.activeCards:hover {
+  transform: scale(1.005);
+  border: 2px solid #53ebe4;
+}
+
+.activeCards:active {
   transform: scale(0.95);
   border: 2px solid #53ebe4;
 }
 
-.postCard:hover {
+.homeCards {
+  border: 2px solid #4d004f;
+  transition: all 0.2s ease 0s;
+}
+
+.homeCards:hover {
+  transform: scale(1.005);
+  border: 2px solid #D92ACD;
+}
+
+.homeCards:active {
+  transform: scale(0.95);
+  border: 2px solid #D92ACD;
+}
+
+.profilePost {
+  border: 2px solid #084f64;
+  transition: all 0.2s ease 0s;
+}
+
+.profilePost:hover {
+
   transform: scale(1.005);
   border: 2px solid #53ebe4;
+}
+
+.profilePost:active {
+  transform: scale(0.95);
+  border: 2px solid #53ebe4;
+}
+
+.homePageTitles {
+  font-size: 2rem;
+  font-family: 'Geom', sans-serif;
+  font-weight: 600;
+  color: #fff;
+}
+
+.PostCardsContainer {
+  margin: 4rem 0 !important;
+}
+
+.filterBody {
+  background-color: #09173C;
+  width: 100%;
+  height: 100%;
+  border-radius: 0.5rem;
+}
+
+#filterSelect {
+  width: 20% !important;
+  background-color: #0b001b;
+  border: 2px solid #53ebe4;
+  color: #fff;
+}
+
+hr {
+  width: 100%;
+  height: 2px;
+  border-radius: 0.5rem;
+  border-top: 2px solid #084f64 !important;
+}
+
+.detailsLike {
+  p {
+    margin: 0 1rem;
+    padding: 0;
+    color: #fff;
+    font-size: 1.5rem;
+  }
+}
+
+.IconButtons {
+  background-color: transparent;
+  width: 2rem !important;
+  height: 2rem !important;
+  box-shadow: none;
+  border: none !important;
+  padding: 1%;
+}
+
+.IconButtonsLike::before {
+  content: "";
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  background-color: #e46a87;
+  /* Inherits text color */
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M378.9 80c-27.3 0-53 13.1-69 35.2l-34.4 47.6c-4.5 6.2-11.7 9.9-19.4 9.9s-14.9-3.7-19.4-9.9l-34.4-47.6c-16-22.1-41.7-35.2-69-35.2-47 0-85.1 38.1-85.1 85.1 0 49.9 32 98.4 68.1 142.3 41.1 50 91.4 94 125.9 120.3 3.2 2.4 7.9 4.2 14 4.2s10.8-1.8 14-4.2c34.5-26.3 84.8-70.4 125.9-120.3 36.2-43.9 68.1-92.4 68.1-142.3 0-47-38.1-85.1-85.1-85.1zM271 87.1c25-34.6 65.2-55.1 107.9-55.1 73.5 0 133.1 59.6 133.1 133.1 0 68.6-42.9 128.9-79.1 172.8-44.1 53.6-97.3 100.1-133.8 127.9-12.3 9.4-27.5 14.1-43.1 14.1s-30.8-4.7-43.1-14.1C176.4 438 123.2 391.5 79.1 338 42.9 294.1 0 233.7 0 165.1 0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1l15 20.7 15-20.7z'/></svg>");
+  transition: all 0.3s ease;
+  mask-size: 100% 100%;
+}
+
+.IconButtonsLike:hover::before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M378.9 80c-27.3 0-53 13.1-69 35.2l-34.4 47.6c-4.5 6.2-11.7 9.9-19.4 9.9s-14.9-3.7-19.4-9.9l-34.4-47.6c-16-22.1-41.7-35.2-69-35.2-47 0-85.1 38.1-85.1 85.1 0 49.9 32 98.4 68.1 142.3 41.1 50 91.4 94 125.9 120.3 3.2 2.4 7.9 4.2 14 4.2s10.8-1.8 14-4.2c34.5-26.3 84.8-70.4 125.9-120.3 36.2-43.9 68.1-92.4 68.1-142.3 0-47-38.1-85.1-85.1-85.1zM271 87.1c25-34.6 65.2-55.1 107.9-55.1 73.5 0 133.1 59.6 133.1 133.1 0 68.6-42.9 128.9-79.1 172.8-44.1 53.6-97.3 100.1-133.8 127.9-12.3 9.4-27.5 14.1-43.1 14.1s-30.8-4.7-43.1-14.1C176.4 438 123.2 391.5 79.1 338 42.9 294.1 0 233.7 0 165.1 0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1l15 20.7 15-20.7z'/></svg>");
+  transform: scale(1.05);
+}
+
+.IconButtonsLike:active:before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M241 87.1l15 20.7 15-20.7C296 52.5 336.2 32 378.9 32 452.4 32 512 91.6 512 165.1l0 2.6c0 112.2-139.9 242.5-212.9 298.2-12.4 9.4-27.6 14.1-43.1 14.1s-30.8-4.6-43.1-14.1C139.9 410.2 0 279.9 0 167.7l0-2.6C0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1z'/></svg>");
+  transform: scale(0.95);
+}
+
+.IconButtonsLike:checked:before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M241 87.1l15 20.7 15-20.7C296 52.5 336.2 32 378.9 32 452.4 32 512 91.6 512 165.1l0 2.6c0 112.2-139.9 242.5-212.9 298.2-12.4 9.4-27.6 14.1-43.1 14.1s-30.8-4.6-43.1-14.1C139.9 410.2 0 279.9 0 167.7l0-2.6C0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1z'/></svg>");
+}
+
+
+.IconButtonsSave::before {
+  content: "";
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  background-color: #e46a87;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'><path d='M0 64C0 28.7 28.7 0 64 0L320 0c35.3 0 64 28.7 64 64l0 417.1c0 25.6-28.5 40.8-49.8 26.6L192 412.8 49.8 507.7C28.5 521.9 0 506.6 0 481.1L0 64zM64 48c-8.8 0-16 7.2-16 16l0 387.2 117.4-78.2c16.1-10.7 37.1-10.7 53.2 0L336 451.2 336 64c0-8.8-7.2-16-16-16L64 48z'/></svg>");
+  transition: all 0.3s ease;
+  mask-size: 100% 100%;
+}
+
+.IconButtonsSave:hover::before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'><path d='M0 64C0 28.7 28.7 0 64 0L320 0c35.3 0 64 28.7 64 64l0 417.1c0 25.6-28.5 40.8-49.8 26.6L192 412.8 49.8 507.7C28.5 521.9 0 506.6 0 481.1L0 64zM64 48c-8.8 0-16 7.2-16 16l0 387.2 117.4-78.2c16.1-10.7 37.1-10.7 53.2 0L336 451.2 336 64c0-8.8-7.2-16-16-16L64 48z'/></svg>");
+  transform: scale(1.05);
+}
+
+.IconButtonsSave:active:before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'><path d='M0 64C0 28.7 28.7 0 64 0L320 0c35.3 0 64 28.7 64 64l0 417.1c0 25.6-28.5 40.8-49.8 26.6L192 412.8 49.8 507.7C28.5 521.9 0 506.6 0 481.1L0 64zM64 48c-8.8 0-16 7.2-16 16l0 387.2 117.4-78.2c16.1-10.7 37.1-10.7 53.2 0L336 451.2 336 64c0-8.8-7.2-16-16-16L64 48z'/></svg>");
+  transform: scale(0.95);
+}
+
+.IconButtonsSave:checked:before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'><path d='M64 0C28.7 0 0 28.7 0 64L0 480c0 11.5 6.2 22.2 16.2 27.8s22.3 5.5 32.2-.4L192 421.3 335.5 507.4c9.9 5.9 22.2 6.1 32.2 .4S384 491.5 384 480l0-416c0-35.3-28.7-64-64-64L64 0z'/></svg>");
+}
+
+.IconButtonsFlag::before {
+  content: "";
+  display: inline-block;
+  width: 100%;
+  height: 100%;
+  background-color: #e46a87;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path d='M48 24C48 10.7 37.3 0 24 0S0 10.7 0 24L0 488c0 13.3 10.7 24 24 24s24-10.7 24-24l0-100 80.3-20.1c41.1-10.3 84.6-5.5 122.5 13.4 44.2 22.1 95.5 24.8 141.7 7.4l34.7-13c12.5-4.7 20.8-16.6 20.8-30l0-279.7c0-23-24.2-38-44.8-27.7l-9.6 4.8c-46.3 23.2-100.8 23.2-147.1 0-35.1-17.6-75.4-22-113.5-12.5L48 52 48 24zm0 77.5l96.6-24.2c27-6.7 55.5-3.6 80.4 8.8 54.9 27.4 118.7 29.7 175 6.8l0 241.8-24.4 9.1c-33.7 12.6-71.2 10.7-103.4-5.4-48.2-24.1-103.3-30.1-155.6-17.1l-68.6 17.2 0-237z'/></svg>");
+  transition: all 0.3s ease;
+  mask-size: 100% 100%;
+}
+
+.IconButtonsFlag:hover::before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path d='M48 24C48 10.7 37.3 0 24 0S0 10.7 0 24L0 488c0 13.3 10.7 24 24 24s24-10.7 24-24l0-100 80.3-20.1c41.1-10.3 84.6-5.5 122.5 13.4 44.2 22.1 95.5 24.8 141.7 7.4l34.7-13c12.5-4.7 20.8-16.6 20.8-30l0-279.7c0-23-24.2-38-44.8-27.7l-9.6 4.8c-46.3 23.2-100.8 23.2-147.1 0-35.1-17.6-75.4-22-113.5-12.5L48 52 48 24zm0 77.5l96.6-24.2c27-6.7 55.5-3.6 80.4 8.8 54.9 27.4 118.7 29.7 175 6.8l0 241.8-24.4 9.1c-33.7 12.6-71.2 10.7-103.4-5.4-48.2-24.1-103.3-30.1-155.6-17.1l-68.6 17.2 0-237z'/></svg>");
+  transform: scale(1.05);
+}
+
+.IconButtonsFlag:active:before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path d='M48 24C48 10.7 37.3 0 24 0S0 10.7 0 24L0 488c0 13.3 10.7 24 24 24s24-10.7 24-24l0-100 80.3-20.1c41.1-10.3 84.6-5.5 122.5 13.4 44.2 22.1 95.5 24.8 141.7 7.4l34.7-13c12.5-4.7 20.8-16.6 20.8-30l0-279.7c0-23-24.2-38-44.8-27.7l-9.6 4.8c-46.3 23.2-100.8 23.2-147.1 0-35.1-17.6-75.4-22-113.5-12.5L48 52 48 24zm0 77.5l96.6-24.2c27-6.7 55.5-3.6 80.4 8.8 54.9 27.4 118.7 29.7 175 6.8l0 241.8-24.4 9.1c-33.7 12.6-71.2 10.7-103.4-5.4-48.2-24.1-103.3-30.1-155.6-17.1l-68.6 17.2 0-237z'/></svg>");
+  transform: scale(0.95);
+}
+
+.IconButtonsFlag:checked:before {
+  background-color: #c1115a;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'><path d='M64 32C64 14.3 49.7 0 32 0S0 14.3 0 32L0 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-121.6 62.7-18.8c41.9-12.6 87.1-8.7 126.2 10.9 42.7 21.4 92.5 24 137.2 7.2l37.1-13.9c12.5-4.7 20.8-16.6 20.8-30l0-247.7c0-23-24.2-38-44.8-27.7l-11.8 5.9c-44.9 22.5-97.8 22.5-142.8 0-36.4-18.2-78.3-21.8-117.2-10.1L64 54.4 64 32z'/></svg>");
 }
 
 .profileImageNav {

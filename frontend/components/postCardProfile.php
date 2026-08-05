@@ -14,10 +14,10 @@
 
 <body>
 
-    <?php function renderPostCard()
+    <?php function renderPostCard($colourClass)
     {
     ?>
-        <a href="../pages/postDetails.php" class="d-flex flex-column postCard profilePost px-3 py-4 px-md-5 pt-md-4 pb-md-4">
+        <a href="../pages/postDetails.php" class="d-flex flex-column <?php echo $colourClass ?> postCard px-3 py-4 px-md-5 pt-md-4 pb-md-4">
             <h2>Post Title</h2>
             <h4>Poster Username</h4>
             <p class="bodyPreview">Body text preview Body text preview Body text preview Body text preview Body text preview Body text preview</p>

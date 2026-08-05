@@ -127,9 +127,9 @@
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                         <?php require_once '../components/postCardProfile.php';
-                        renderPostCard();
-                        renderPostCard();
-                        renderPostCard();
+                        renderPostCard("profilePost");
+                        renderPostCard("profilePost");
+                        renderPostCard("profilePost");
                         ?>
                     </div>
                 </div>
@@ -153,9 +153,9 @@
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                         <?php require_once '../components/postCardProfile.php';
-                        renderPostCard();
-                        renderPostCard();
-                        renderPostCard();
+                        renderPostCard("profilePost");
+                        renderPostCard("profilePost");
+                        renderPostCard("profilePost");
                         ?>
                     </div>
                 </div>

@@ -12,6 +12,19 @@ for (var i = 0; i < buttons.length; i++) {
   });
 };
 
+let openReplyButtons = document.querySelectorAll('.replyButton');
+let commentBoxes = document.querySelectorAll('.replyBox');
+let commentCancels = document.querySelectorAll('.commentCancel');
+
+for (let i = 0; i < openReplyButtons.length; i++) {
+  openReplyButtons[i].addEventListener('click', () => {
+    commentBoxes[i].classList.toggle('replyHidden');
+  })
+  commentCancels[i].addEventListener('click', () => {
+    commentBoxes[i].classList.add('replyHidden');
+  })
+}
+
 //slider adapted JQuery code
 
 $(document).ready(function () {
@@ -100,7 +113,9 @@ modal.addEventListener('hidden.bs.modal', function () {
   if (previewContainer) previewContainer.innerHTML = '';
 
   // Clear multiselect badges
-  if (multiselectInstance) multiselectInstance.clearAll();
+  if (multiselectInstance) {
+    multiselectInstance.clearAll();
+  };
 });
 
 // code gotten from xstats on codepen and adapted 
@@ -301,13 +316,19 @@ class MultiSelect {
 }
 
 // Initialize the multiselect
-document.addEventListener('DOMContentLoaded', function () {
-  const multiselectContainer = document.querySelector('.multiselect-container');
-  const multiselect = new MultiSelect(multiselectContainer);
-  multiselectInstance = multiselect;
-});
+let multiselectInstances = [];
 
+document.addEventListener('DOMContentLoaded', function () {
+  const multiselectContainers = document.querySelectorAll('.multiselect-container');
+  multiselectInstances = Array.from(multiselectContainers).map(
+    container => new MultiSelect(container)
+  );
+  let msContainer = document.getElementById('#modalMultiSelect');
+  multiselectInstance = multiselectInstances.find(ms => {
+    return ms.parentElement == msContainer;
+
+  })
+});
 document.querySelector('#createModal form').addEventListener('submit', (e) => {
   e.preventDefault();
-  console.log("default prevented");
 });

@@ -28,17 +28,71 @@
             </div>
         </div>
         <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+            <div class="col-md-8 d-flex flex-row align-items-center justify-content-start px-4 filterBody">
+
+                <select class="form-select " id="filterSelect" aria-label="Search by...">
+                    <option selected>Search by...</option>
+                    <option value="1"><span>one</span></option>
+                    <option value="2">Two</option>
+                    <option value="3">Three</option>
+                </select>
+                <div class="createInputs">
+                    <div class="row">
+                        <div class="">
+                            <div class="multiselect-container">
+                                <div class="multiselect-input-wrapper">
+                                    <div class="multiselect-badges"></div>
+                                    <input type="text" class="multiselect-search" placeholder="Select some tags">
+                                    <button type="button" class="multiselect-clear" title="Clear all">
+                                        <i class="fa-solid fa-xmark fa-lg"></i>
+                                    </button>
+                                </div>
+                                <div class="multiselect-dropdown">
+                                    <div class="multiselect-option" data-value="option1">
+                                        <input type="checkbox" class="form-check-input">
+                                        <span>Technology</span>
+                                    </div>
+                                    <div class="multiselect-option" data-value="option2">
+                                        <input type="checkbox" class="form-check-input">
+                                        <span>Art</span>
+                                    </div>
+                                    <div class="multiselect-option" data-value="option3">
+                                        <input type="checkbox" class="form-check-input">
+                                        <span>Life Advice</span>
+                                    </div>
+                                    <div class="multiselect-option" data-value="option4">
+                                        <input type="checkbox" class="form-check-input">
+                                        <span>Nature</span>
+                                    </div>
+                                    <div class="multiselect-option" data-value="option5">
+                                        <input type="checkbox" class="form-check-input">
+                                        <span>Gaming</span>
+                                    </div>
+                                    <div class="multiselect-no-results" style="display: none;">
+                                        <span class="text-muted">No results found</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <hr>
+            </div>
             <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                 <?php require_once '../components/postCardProfile.php';
-                renderPostCard();
-                renderPostCard();
-                renderPostCard();
+                renderPostCard("activeCards");
+                renderPostCard("activeCards");
+                renderPostCard("activeCards");
                 ?>
             </div>
         </div>
     </div>
 
+    <script src="../js/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="../script.js"></script>
 </body>
 
 </html>

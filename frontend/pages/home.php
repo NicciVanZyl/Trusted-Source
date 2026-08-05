@@ -26,17 +26,43 @@
                 </div>
             </div>
         </div>
-        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
             <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <h2 class="homePageTitles mb-4">This Week's newest</h2>
                 <?php require_once '../components/postCardProfile.php';
-                renderPostCard();
-                renderPostCard();
-                renderPostCard();
+                renderPostCard("homeCards");
+                renderPostCard("homeCards");
+                renderPostCard("homeCards");
                 ?>
+                <a href="posts.php" class="loginButton mt-4">View More</a>
+            </div>
+        </div>
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <h2 class="homePageTitles mb-4">About to be Archived</h2>
+                <?php require_once '../components/postCardProfile.php';
+                renderPostCard("homeCards");
+                renderPostCard("homeCards");
+                renderPostCard("homeCards");
+                ?>
+                <a href="posts.php" class="loginButton mt-4">View More</a>
+            </div>
+        </div>
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <h2 class="homePageTitles mb-4">Community Favourites</h2>
+                <?php require_once '../components/postCardProfile.php';
+                renderPostCard("homeCards");
+                renderPostCard("homeCards");
+                renderPostCard("homeCards");
+                ?>
+                <a href="posts.php" class="loginButton mt-4">View More</a>
             </div>
         </div>
     </div>
+    <script src="../js/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="../script.js"></script>
 </body>
 
 </html>

@@ -115,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
                             <!-- code gotten from xstats on codepen and adapted -->
                             <div class="createInputs">
                                 <div class="row msMargins">
-                                    <div class="col-lg-4">
+                                    <div class="col-lg-4" id="modalMultiSelect">
                                         <div class="multiselect-container">
                                             <div class="multiselect-input-wrapper">
                                                 <div class="multiselect-badges"></div>
