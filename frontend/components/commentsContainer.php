@@ -20,7 +20,7 @@
         <div class="row <?php if ($subComment == "subComment") {
                             echo "ms-2";
                         } ?>">
-            <div class="col-lg-9">
+            <div class="col-lg-10">
                 <div class="d-flex flex-column <?php if ($subComment == "subComment") {
                                                     echo "mx-lg-4";
                                                 } ?> commentCard px-3 py-4 px-md-5 pt-md-4 pb-md-4">

@@ -33,6 +33,9 @@
             <li class='nav-item'>
                 <a class='nav-link' data-bs-toggle='tab' href='#savedTab'>Saved</a>
             </li>
+            <li class='nav-item'>
+                <a class='nav-link' data-bs-toggle='tab' href='#adminDash'>Admin Dashboard</a>
+            </li>
         </ul>
     </div>
 
@@ -134,6 +137,7 @@
                     </div>
                 </div>
             </div>
+            
         </div>
 
         <div class="tab-pane fade " id="savedTab">
@@ -161,6 +165,41 @@
                 </div>
             </div>
         </div>
+        <div class="tab-pane fade " id="adminDash">
+            <div class="container-fluid profileContainer">
+                <div class="row profileImagesContainer">
+                    <div class="col-sm-12 d-flex flex-column align-items-center p-0">
+                        <div class="imgContainer p-0">                            
+                            <h1 class="centeredHeaderText">Admin Dashboard</h1>
+                        </div>
+                    </div>
+                </div>
+                <div class="row profileButtonsContainer">
+                    <div class="d-flex flex-row justify-content-between px-5 mt-4 profileIcons">
+                        <?php include '../components/burgerMenu.php' ?>
+                    </div>
+                </div>
+                <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+                    <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                         <h2 class="homePageTitles mb-4">Reported Posts</h2>
+                        <?php require_once '../components/postCardProfile.php';
+                        renderPostCard("profilePost");
+                        renderPostCard("profilePost");
+                        renderPostCard("profilePost");
+                        ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+        <div class="box">
+        <div class="wave"></div>
+        <div class="wave -two"></div>
+        <div class="wave -three"></div>
+        <div class="wave -four"></div>
+        <div class="wave -five"></div>
+        <div class="wave -six"></div>
+        <div class="wave -seven"></div>
     </div>
 
     <script src="../js/jquery-3.7.1.min.js"></script>

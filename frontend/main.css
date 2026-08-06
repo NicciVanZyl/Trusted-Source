@@ -4,6 +4,17 @@
   color: #fff;
 }
 
+.swapPage {
+  background: none;
+  border: none;
+  color: #53ebe4;
+  text-decoration: underline;
+  text-align: center;
+  padding: 0;
+  margin: 0;
+  height: fit-content;
+}
+
 .loginPage {
   margin: 0;
   padding: 0;
@@ -13,6 +24,14 @@
   height: 100vh;
   width: 100vw;
 
+}
+
+.loginContainer {
+  display: none !important;
+}
+
+.loginShow {
+  display: flex !important;
 }
 
 .pageBG {
@@ -36,11 +55,22 @@
   overflow: hidden;
   position: relative;
   width: 100%;
-  background-image: url("assets/placeholder\ images/image.png");
+  /* background-image: url("assets/placeholder\ images/image.png"); */
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
   object-fit: cover;
+}
+
+#profileTab {
+  background: #09173C;
+  background: linear-gradient(180deg, rgba(9, 23, 60, 1) 0%, rgba(9, 0, 25, 1) 100%);
+}
+
+.overlay{
+  background-color: #0b001b !important;
+  mix-blend-mode: overlay ;
+  opacity: 1;
 }
 
 .headerImg {
@@ -215,13 +245,17 @@ h1 {
   margin: 0;
 }
 
+.profileContainer {
+  z-index: 1;
+}
+
 .box {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 1;
+  z-index: -1;
 }
 
 .wave {
@@ -706,15 +740,18 @@ h3 {
 
 /* Target the carousel item container */
 .carousel-inner .carousel-item {
-  height: 500px; /* Set your desired fixed height here */
+  height: 500px;
+  /* Set your desired fixed height here */
 }
 
 /* Force images to fill the container without stretching */
 .carousel-inner .carousel-item img {
   height: 100%;
   width: 100%;
-  object-fit: cover; /* Crops image cleanly to fit the aspect ratio */
-  object-position: center; /* Centers the focal point */
+  object-fit: cover;
+  /* Crops image cleanly to fit the aspect ratio */
+  object-position: center;
+  /* Centers the focal point */
 }
 
 .subComment {

@@ -21,8 +21,8 @@
   ?>
 
   <div class="container-fluid">
-    <div class="row ms-3 mt-5">
-      <div class="col-lg-10 col-12 d-flex flex-column postDetails">
+    <div class="row ms-3 me-3 mt-5">
+      <div class=" col-12 d-flex flex-column postDetails">
         <h1 class="postDetailsTitle mb-3">Post Title</h1>
         <h2 class="postDetailsPoster mb-5">Poster Name</h2>
         <div class="imageContainer mb-5">
@@ -72,7 +72,7 @@
     </div>
 
     <div class="row ms-lg-3 my-4">
-      <div class="col-lg-10">
+      <div class="col-lg-11">
         <h3 class="mb-4">Comments</h3>
 
         <div class="commentBox mb-4">

@@ -155,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
                             </div>
 
                             <div class="row d-flex justify-content-md-end justify-content-center">
-                                <div class="col-lg-3 col-6">
+                                <div class="col-lg-3 col-6 pe-5 pb-3">
                                     <button id="createSubmit" type="submit" value="Upload Images" name="submit" class="loginButton">Create Post</button>
                                 </div>
                             </div>

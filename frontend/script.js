@@ -25,6 +25,26 @@ for (let i = 0; i < openReplyButtons.length; i++) {
   })
 }
 
+
+try{
+  let loginBackgrounds = document.querySelectorAll(".loginContainer");
+  let toggleSignup = document.getElementById('swapToSignup');
+  let toggleLogin = document.getElementById('swapToLogin');
+  
+  toggleSignup.addEventListener('click', (e) => {
+    e.preventDefault();
+    loginBackgrounds[0].classList.remove("loginShow");
+    loginBackgrounds[1].classList.add("loginShow");
+  })
+  toggleLogin.addEventListener('click', (e) => {
+    e.preventDefault();
+    loginBackgrounds[1].classList.remove("loginShow");
+    loginBackgrounds[0].classList.add("loginShow");
+  })
+}catch{
+  console.log("it broken");
+  
+}
 //slider adapted JQuery code
 
 $(document).ready(function () {
