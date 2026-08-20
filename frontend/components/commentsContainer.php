@@ -14,7 +14,7 @@
 
 <body>
 
-    <?php function renderCommentCards($subComment)
+    <?php function renderCommentCards($subComment, $username, $body, $likeTotal, $replyTotal, $commentID)
     {
     ?>
         <div class="row <?php if ($subComment == "subComment") {
@@ -24,34 +24,43 @@
                 <div class="d-flex flex-column <?php if ($subComment == "subComment") {
                                                     echo "mx-lg-4";
                                                 } ?> commentCard px-3 py-4 px-md-5 pt-md-4 pb-md-4">
-                    <h4>Poster Username</h4>
-                    <p class="bodyPreview">Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text Body Text </p>
+                    <h4><?= $username ?></h4>
+                    <p class="bodyPreview"><?= $body ?></p>
                     <div class="cardIcons d-flex gap-4">
-                        <div class=" commentIcon d-flex align-items-center gap-2">
-                            <i class="fa-regular fa-comment fa-lg"></i>
-                            <p>21</p>
-                        </div>
+
+                        <?php if ($subComment != "subComment") { ?>
+                            <div class=" commentIcon d-flex align-items-center gap-2">
+                                <i class="fa-regular fa-comment fa-lg"></i>
+                                <p><?= $replyTotal ?></p>
+                            </div>
+                        <?php } ?>
+
                         <div class="d-flex flex-row align-items-center detailsLike">
                             <input type="checkbox" class="IconButtonsComment IconButtonsLike">
-                            <p class="commentLike">21</p>
+                            <p class="commentLike"><?= $likeTotal ?></p>
                         </div>
-                        <button class=" replyButton commentIcon d-flex align-items-center gap-2">
-                            <i class="fa-regular fa-comment fa-lg"></i>
-                            <p>Reply</p>
-                        </button>
-                    </div>
+                        
+                        <?php if ($subComment != "subComment") { ?>
+                            <button class=" replyButton commentIcon d-flex align-items-center gap-2">
+                                <i class="fa-regular fa-comment fa-lg"></i>
+                                <p>Reply</p>
+                            </button>
+                        <?php } ?>
 
-                    <div class="replyBox replyHidden">
-                        <form action="">
-                            <div class=" my-3 mt-4 createInputsComment">
-                                <textarea required class="form-control commentReply" id="" rows="3" placeholder="What's on your mind..."></textarea>
-                                <div class="commentReplyButton mt-3 d-flex flex-row justify-content-end gap-4">
-                                    <button class="commentCancel" type="reset">Cancel</button>
-                                    <button class="commentPost" type="submit">Post</button>
-                                </div>
-                            </div>
-                        </form>
                     </div>
+                    <?php if ($subComment != "subComment") { ?>
+                        <div class="replyBox replyHidden">
+                            <form action="">
+                                <div class=" my-3 mt-4 createInputsComment">
+                                    <textarea required class="form-control commentReply" id="" rows="3" placeholder="What's on your mind..."></textarea>
+                                    <div class="commentReplyButton mt-3 d-flex flex-row justify-content-end gap-4">
+                                        <button class="commentCancel" type="reset">Cancel</button>
+                                        <button class="commentPost" type="submit">Post</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    <?php } ?>
                 </div>
             </div>
         </div>

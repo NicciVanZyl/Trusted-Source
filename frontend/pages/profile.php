@@ -1,6 +1,6 @@
 <?php
 require_once '../backend/config.php';
-error_reporting(E_ALL);
+
 // Check if user is logged in
 if (!isset($_SESSION['userID'])) {
     header("Location: ../index.php");

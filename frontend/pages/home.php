@@ -1,3 +1,10 @@
+<?php 
+
+
+?>
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -19,43 +26,56 @@
     RenderModal();
     ?>
 
-        <div class="container-fluid profileContainer">
-            <div class="row profileImagesContainer">
-                <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                    <div class="imgContainer p-0">
-                        <h1 class="centeredHeaderText">Welcome to Trusted Source</h1>
-                    </div>
-                </div>
-            </div>
-            <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
-                <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                    <h2 class="homePageTitles mb-4">This Week's newest</h2>
-                    <?php require_once '../components/postCardProfile.php';
-
-                    ?>
-                    <a href="posts.php" class="loginButton mt-4">View More</a>
-                </div>
-            </div>
-            <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
-                <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                    <h2 class="homePageTitles mb-4">About to be Archived</h2>
-                    <?php require_once '../components/postCardProfile.php';
- 
-                    ?>
-                    <a href="posts.php" class="loginButton mt-4">View More</a>
-                </div>
-            </div>
-            <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
-                <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                    <h2 class="homePageTitles mb-4">Community Favourites</h2>
-                    <?php require_once '../components/postCardProfile.php';
-
-                    ?>
-                    <a href="posts.php" class="loginButton mt-4">View More</a>
+    <div class="container-fluid profileContainer">
+        <div class="row profileImagesContainer">
+            <div class="col-sm-12 d-flex flex-column align-items-center p-0">
+                <div class="imgContainer p-0">
+                    <h1 class="centeredHeaderText">Welcome to Trusted Source</h1>
                 </div>
             </div>
         </div>
-            <div class="box">
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <h2 class="homePageTitles mb-4">This Week's newest</h2>
+                <?php require_once '../components/postCardProfile.php';
+
+
+                while ($p = $saves->fetch_assoc()):
+                    $id = $p['postID'];
+                    $title = $p['title'];
+                    $body = $p['body'];
+                    $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                    $username = $p['username'];
+                    $voteCount = $p['voteCount'];
+                    $commentCount = $p['commentCount'];
+                    $saveCount = $p['saveCount'];
+                    renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
+
+                endwhile; ?>
+
+                <a href="posts.php" class="loginButton mt-4">View More</a>
+            </div>
+        </div>
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <h2 class="homePageTitles mb-4">About to be Archived</h2>
+                <?php require_once '../components/postCardProfile.php';
+
+                ?>
+                <a href="posts.php" class="loginButton mt-4">View More</a>
+            </div>
+        </div>
+        <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
+            <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                <h2 class="homePageTitles mb-4">Community Favourites</h2>
+                <?php require_once '../components/postCardProfile.php';
+
+                ?>
+                <a href="posts.php" class="loginButton mt-4">View More</a>
+            </div>
+        </div>
+    </div>
+    <div class="box">
         <div class="wave"></div>
         <div class="wave -two"></div>
         <div class="wave -three"></div>

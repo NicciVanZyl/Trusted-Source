@@ -1,5 +1,6 @@
 <?php
-require_once 'config/db.php';
+require_once '../backend/config.php';
+require_once '../backend/functions.php';
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) {
@@ -7,6 +8,79 @@ if ($id <= 0) {
   exit;
 }
 
+$stmt = $conn->prepare(
+  "SELECT p.postID, p.title, p.body, u.username,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount
+     FROM posts p 
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     WHERE p.postID = ?"
+);
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$post = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+$stmt = $conn->prepare(
+  "SELECT img.imageURL FROM postimages img WHERE p.postID = ?"
+);
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$postImages = $stmt->get_result();
+$stmt->close();
+
+
+$stmt = $conn->prepare(
+  "SELECT c.commentID, c.body, u.username, c.likes 
+     FROM comments c 
+     INNER JOIN users u ON c.userID = u.userID 
+     WHERE c.postID = ?"
+);
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$commentsResult = $stmt->get_result();
+$stmt->close();
+
+$comments = [];
+while ($comment = $commentsResult->fetch_assoc()) {
+  $comment['replies'] = [];
+  $comments[$comment['commentID']] = $comment;
+}
+
+
+if (!empty($comments)) {
+  $commentIDs = implode(',', array_keys($comments));
+
+  // Select replies matching any of the fetched comment IDs
+  $replyStmt = $conn->query(
+    "SELECT r.replyID, r.commentID, r.body, u.username, r.likes 
+         FROM replies r 
+         INNER JOIN users u ON r.userID = u.userID 
+         WHERE r.commentID IN ($commentIDs)"
+  );
+
+  // Group each reply into its parent comment's 'replies' array
+  while ($reply = $replyStmt->fetch_assoc()) {
+    $comments[$reply['commentID']]['replies'][] = $reply;
+  }
+}
+
+$voted = false;
+$saved = false;
+if (is_logged_in()) {
+  $lStmt = $conn->prepare("SELECT 1 FROM votedfor WHERE userID = ? AND postID = ?");
+  $lStmt->bind_param("ii", $_SESSION['userID'], $id);
+  $lStmt->execute();
+  $lStmt->store_result();
+  $voted = $lStmt->num_rows > 0;
+  $lStmt->close();
+
+  $sStmt = $conn->prepare("SELECT 1 FROM votedfor WHERE userID = ? AND postID = ?");
+  $sStmt->bind_param("ii", $_SESSION['userID'], $id);
+  $sStmt->execute();
+  $sStmt->store_result();
+  $saved = $sStmt->num_rows > 0;
+  $sStmt->close();
+}
 
 
 ?>
@@ -36,25 +110,42 @@ if ($id <= 0) {
   <div class="container-fluid">
     <div class="row ms-3 me-3 mt-5">
       <div class=" col-12 d-flex flex-column postDetails">
-        <h1 class="postDetailsTitle mb-3">Post Title</h1>
-        <h2 class="postDetailsPoster mb-5">Poster Name</h2>
+        <h1 class="postDetailsTitle mb-3"><?php echo htmlspecialchars($post['title']) ?></h1>
+        <h2 class="postDetailsPoster mb-5"><?php echo htmlspecialchars($post['username']) ?></h2>
+
+
         <div class="imageContainer mb-5">
           <div id="postDetailsCarousel" class="carousel slide">
             <div class="carousel-indicators">
-              <button type="button" data-bs-target="#postDetailsCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-              <button type="button" data-bs-target="#postDetailsCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
-              <button type="button" data-bs-target="#postDetailsCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+              <?php
+              $counter = 0;
+              while ($img = $postImages->fetch_assoc()):
+                $url = $img['imageURL'];
+                if ($counter == 0) {
+                  $isActive = 'active';
+                } else {
+                  $isActive = '';
+                }
+              ?>
+                <button type="button" data-bs-target="#postDetailsCarousel" data-bs-slide-to="0" class="<?= $isActive ?>"></button>
+              <?php endwhile; ?>
             </div>
             <div class="carousel-inner">
-              <div class="carousel-item active">
-                <img src="../assets/placeholder images/1345122.jpeg" class="d-block w-100" alt="...">
-              </div>
-              <div class="carousel-item">
-                <img src="../assets/placeholder images/1347582.jpeg" class="d-block w-100" alt="...">
-              </div>
-              <div class="carousel-item">
-                <img src="../assets/placeholder images/image.png" class="d-block w-100" alt="...">
-              </div>
+              <?php
+              $counter = 0;
+              while ($img = $postImages->fetch_assoc()):
+                $url = $img['imageURL'];
+                if ($counter == 0) {
+                  $isActive = 'active';
+                } else {
+                  $isActive = '';
+                }
+              ?>
+                <div class="carousel-item <?= $isActive ?>">
+                  <img src="<?php echo $url ?>" class="d-block w-100" alt="...">
+                </div>
+
+              <?php endwhile; ?>
             </div>
             <button class="carousel-control-prev" type="button" data-bs-target="#postDetailsCarousel" data-bs-slide="prev">
               <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -66,17 +157,18 @@ if ($id <= 0) {
             </button>
           </div>
         </div>
-        <p class="postBody ">Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text v Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text Post body text</p>
+
+        <p class="postBody "> <?php echo htmlspecialchars($post['body']) ?></p>
       </div>
     </div>
     <div class="row ms-3">
       <div class="col d-flex">
         <div class="d-flex flex-row align-items-center detailsLike">
-          <input type="checkbox" class="IconButtons IconButtonsLike">
-          <p id="likeTotal">21</p>
+          <input type="checkbox" class="IconButtons IconButtonsLike" <?= ($voted) ? '' : 'checked' ?>>
+          <p id="likeTotal"><?php echo htmlspecialchars($post['voteCount']) ?></p>
         </div>
         <div class="d-flex flex-row mx-1 align-items-center">
-          <input type="checkbox" class="IconButtons IconButtonsSave">
+          <input type="checkbox" class="IconButtons IconButtonsSave" <?= ($saved) ? '' : 'checked' ?>>
         </div>
         <div class="d-flex flex-row mx-1 align-items-center">
           <input type="checkbox" class="IconButtons IconButtonsFlag">
@@ -102,10 +194,14 @@ if ($id <= 0) {
         </div>
 
         <?php
-        renderCommentCards("");
-        renderCommentCards("subComment");
-        renderCommentCards("");
-        renderCommentCards("");
+
+        foreach ($comments as $comment) {
+          echo $comment['body'];
+          renderCommentCards("", $comment['username'], $comment['body'], $comment['likes'], count($comment['replies']),$comment['commentID']);
+          foreach ($comment['replies'] as $reply) {
+            echo $reply['body'];
+          }
+        }
         ?>
       </div>
     </div>

@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values'])) {
     if (empty($selectedValues)) {
         $errors[] = 'Please choose at least one tag.';
     } else {
-        // Extract tag IDs directly from strings like "option1", "option2"
+       
         foreach ($selectedValues as $tagValue) {
             $tagID = (int) filter_var($tagValue, FILTER_SANITIZE_NUMBER_INT);
             if ($tagID > 0) {
