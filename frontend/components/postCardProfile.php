@@ -14,25 +14,25 @@
 
 <body>
 
-    <?php function renderPostCard($colourClass)
+    <?php function renderPostCard($colourClass, $id, $title, $body, $username, $voteCount, $saveCount, $commentCount)
     {
     ?>
-        <a href="../pages/postDetails.php" class="d-flex flex-column <?php echo $colourClass ?> postCard px-3 py-4 px-md-5 pt-md-4 pb-md-4">
-            <h2>Post Title</h2>
-            <h4>Poster Username</h4>
-            <p class="bodyPreview">Body text preview Body text preview Body text preview Body text preview Body text preview Body text preview</p>
+        <a href="../pages/postDetails.php?id=<?= $id ?>" class="d-flex flex-column <?php echo $colourClass ?> postCard px-3 py-4 px-md-5 pt-md-4 pb-md-4">
+            <h2> <?php echo $title ?></h2>
+            <h4> <?php echo $username ?></h4>
+            <p class="bodyPreview"><?php echo $body ?></p>
             <div class="cardIcons d-flex gap-4">
                 <div class=" commentIcon d-flex align-items-center gap-2">
                     <i class="fa-regular fa-comment fa-lg"></i>
-                    <p>21</p>
+                    <p><?php echo $commentCount ?></p>
                 </div>
                 <div class="heartIcon d-flex align-items-center gap-2">
                     <i class="fa-regular fa-heart fa-lg"></i>
-                    <p>21</p>
+                    <p><?php echo $voteCount ?></p>
                 </div>
                 <div class="bookmarkIcon d-flex align-items-center gap-2">
                     <i class="fa-regular fa-bookmark fa-lg"></i>
-                    <p>21</p>
+                    <p><?php echo $saveCount ?></p>
                 </div>
 
             </div>

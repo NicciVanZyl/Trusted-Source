@@ -1,3 +1,66 @@
+<?php
+require_once '../backend/config.php';
+error_reporting(E_ALL);
+// Check if user is logged in
+if (!isset($_SESSION['userID'])) {
+    header("Location: ../index.php");
+    exit();
+}
+
+// Get user data
+$stmt = $conn->prepare("SELECT * FROM users WHERE userID = ?");
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$user = $stmt->get_result()->fetch_assoc();
+
+$stmt = $conn->prepare(
+    "SELECT aa.recievedAT,  a.name, a.flavourText, a.image
+    FROM aquiredachievements aa 
+     INNER JOIN achievements   a  ON  a.achievementID  = aa.achievementID
+      WHERE userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$userAchievements = $stmt->get_result();
+$stmt->close();
+
+$stmt = $conn->prepare(
+    "SELECT p.postID, p.title, p.body, u.username,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM posts p 
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     WHERE p.userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$posts = $stmt->get_result();
+$stmt->close();
+
+$stmt = $conn->prepare(
+    "SELECT p.postID, p.title, p.body, u.username,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM saves s 
+     INNER JOIN users   u  ON  s.userID  = u.userID
+     INNER JOIN posts   p  ON  p.postID  = s.postID
+     WHERE s.userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$saves = $stmt->get_result();
+$stmt->close();
+
+// Handle logout
+if (isset($_GET['logout'])) {
+    session_destroy();
+    header("Location: ../index.php");
+    exit();
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -19,6 +82,7 @@
     <?php
     include '../components/navbar.php';
     include '../components/createPostModal.php';
+    include '../components/postCardProfile.php';
     RenderModal();
     ?>
 
@@ -40,7 +104,7 @@
     </div>
 
     <div class="tab-content">
-        <div class="tab-pane fade show active" id="profileTab">
+        <div class="tab-pane fade" id="profileTab">
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
@@ -63,10 +127,11 @@
                 <div class="row profileInfoContainer d-flex flex-column justify-content-center align-items-center mt-5">
                     <div class="col-md-7 mt-1  profileInfo">
                         <div class="mb-5 d-flex flex-column justify-content-center align-items-center">
-                            <h2>Username</h2>
-                            <h3>Trust Rank</h3>
+                            <h2> <?php echo htmlspecialchars($user['username']) ?></h2>
+                            <h3> <?php echo htmlspecialchars($user['trustRank']) ?></h3>
                         </div>
-                        <p>Bio: bio text bio text bio text bio text bio text bio textbio text bio text bio text bio text bio text bio text bio text bio text bio textbio textbio textbio text bio textbio text bio text bio text bio text bio textbio textbio textbio text bio text </p>
+                        <p>Bio</p>
+                        <p> <?= ($user['bio']) ? $user['bio'] : '' ?></p>
                     </div>
                 </div>
                 <div class="row achievementsContainer d-flex flex-column justify-content-center align-items-center mt-5">
@@ -76,18 +141,30 @@
                             <div class="container position-relative mt-5">
                                 <div class="slider d-flex align-items-center justify-content-start overflow-hidden position-relative">
                                     <div class="slider-wrap d-flex align-items-center position-absolute">
-                                        <div class="slide-card position-relative overflow-hidden shadow-sm mx-2">
-                                            <a class="text-decoration-none d-flex flex-column align-items-center">
-                                                <div class="achievementImage ">
-                                                    <img src="#" alt="slide" width="100%">
-                                                </div>
-                                                <div class="p-3 d-flex flex-column align-items-center">
-                                                    <p class="achievementTitle my-2 fs-5 fw-semibold">Baby Steps</p>
-                                                    <p class="achievementBody">Make your first post</p>
-                                                    <p class="achievementDate mb-0 mt-3">Date acquired:17/10/2034</p>
-                                                </div>
-                                            </a>
-                                        </div>
+
+                                        <?php
+
+                                        while ($a = $userAchievements->fetch_assoc()):
+                                            $name = $a['name'];
+                                            $text = $a['flavourText'];
+                                            $date = $a['recievedAT'];
+                                            $image = $a['image'];
+
+                                        ?>
+
+                                            <div class="slide-card position-relative overflow-hidden shadow-sm mx-2">
+                                                <a class="text-decoration-none d-flex flex-column align-items-center">
+                                                    <div class="achievementImage ">
+                                                        <img src="<?php echo $image ?>" alt="slide" width="100%">
+                                                    </div>
+                                                    <div class="p-3 d-flex flex-column align-items-center">
+                                                        <p class="achievementTitle my-2 fs-5 fw-semibold"><?php echo $name ?></p>
+                                                        <p class="achievementBody"><?php echo $text ?></p>
+                                                        <p class="achievementDate mb-0 mt-3">Date acquired:<?php echo $date ?></p>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        <?php endwhile; ?>
                                     </div>
                                 </div>
                                 <!-- Slider Arrows -->
@@ -112,7 +189,7 @@
             </div>
         </div>
 
-        <div class="tab-pane fade" id="postsTab">
+        <div class="tab-pane fade  show active" id="postsTab">
             <div class="container-fluid profileContainer">
                 <button class="floatingButton " data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus fa-lg"></i></button>
                 <div class="row profileImagesContainer">
@@ -129,22 +206,31 @@
                 </div>
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                        <?php require_once '../components/postCardProfile.php';
-                        renderPostCard("profilePost");
-                        renderPostCard("profilePost");
-                        renderPostCard("profilePost");
+                        <?php
+
+                        while ($p = $posts->fetch_assoc()):
+                            $id = $p['postID'];
+                            $title = $p['title'];
+                            $body = $p['body'];
+                            $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                            $username = $p['username'];
+                            $voteCount = $p['voteCount'];
+                            $commentCount = $p['commentCount'];
+                            $saveCount = $p['saveCount'];
+                            renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
                         ?>
+                        <?php endwhile; ?>
                     </div>
                 </div>
             </div>
-            
+
         </div>
 
         <div class="tab-pane fade " id="savedTab">
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                        <div class="imgContainer p-0">                            
+                        <div class="imgContainer p-0">
                             <h1 class="centeredHeaderText">Your Saves</h1>
                         </div>
                     </div>
@@ -156,11 +242,20 @@
                 </div>
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                        <?php require_once '../components/postCardProfile.php';
-                        renderPostCard("profilePost");
-                        renderPostCard("profilePost");
-                        renderPostCard("profilePost");
+                        <?php
+
+                        while ($p = $saves->fetch_assoc()):
+                            $id = $p['postID'];
+                            $title = $p['title'];
+                            $body = $p['body'];
+                            $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                            $username = $p['username'];
+                            $voteCount = $p['voteCount'];
+                            $commentCount = $p['commentCount'];
+                            $saveCount = $p['saveCount'];
+                            renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
                         ?>
+                        <?php endwhile; ?>
                     </div>
                 </div>
             </div>
@@ -169,7 +264,7 @@
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                        <div class="imgContainer p-0">                            
+                        <div class="imgContainer p-0">
                             <h1 class="centeredHeaderText">Admin Dashboard</h1>
                         </div>
                     </div>
@@ -181,18 +276,27 @@
                 </div>
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                         <h2 class="homePageTitles mb-4">Reported Posts</h2>
-                        <?php require_once '../components/postCardProfile.php';
-                        renderPostCard("profilePost");
-                        renderPostCard("profilePost");
-                        renderPostCard("profilePost");
+                        <h2 class="homePageTitles mb-4">Reported Posts</h2>
+                        <?php
+
+                        while ($r = $saves->fetch_assoc()):
+                            $id = $r['postID'];
+                            $title = $r['title'];
+                            $body = $r['body'];
+                            $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                            $username = $r['username'];
+                            $voteCount = $r['voteCount'];
+                            $commentCount = $r['commentCount'];
+                            $saveCount = $r['saveCount'];
+                            renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
                         ?>
+                        <?php endwhile; ?>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-        <div class="box">
+    <div class="box">
         <div class="wave"></div>
         <div class="wave -two"></div>
         <div class="wave -three"></div>

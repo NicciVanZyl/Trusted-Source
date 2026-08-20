@@ -1,3 +1,99 @@
+<?php
+require_once 'backend/config.php';
+$error = '';
+// If already logged in, go to dashboard
+if (isset($_SESSION['user_id'])) {
+    header("Location: pages/home.php");
+    exit();
+}
+
+// Handle login form
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $username = trim($_POST['LoginEmail']);
+    $password = $_POST['LoginPassword'];
+
+    // Look up user by username
+    $stmt = $conn->prepare("SELECT userID, username, password FROM users WHERE username = ? OR email = ?");
+    $stmt->bind_param("ss", $username, $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($user = $result->fetch_assoc()) {
+        // Verify password
+        if (password_verify($password, $user['password'])) {
+            // Password matches — log them in
+            $_SESSION['userID'] = $user['userID'];
+            $_SESSION['username'] = $user['username'];
+            header("Location: pages/home.php");
+            exit();
+        } else {
+            $error = "Invalid username or password";
+        }
+    } else {
+        $error = "Invalid username or password";
+    }
+}
+
+$isErrors = false;
+
+// Check if form was submitted
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    $username = trim($_POST['signupUsername']);
+    $email    = trim($_POST['signupEmail']);
+    $password = $_POST['signupPassword'];
+    $confirm  = $_POST['signupConfirm'];
+    $rank = 'untrusted';
+    $role = 'user';
+
+    // Validate inputs
+    $confirmError = '';
+    $passwordError = "";
+    $usernameError = '';
+    $emailError = '';
+    $postError = '';
+
+    if (empty($username)) {
+        $usernameError = "Username is required";
+        $isErrors = true;
+    }
+    if (empty($email)) {
+        $emailError = "Email is required";
+        $isErrors = true;
+    }
+    if (strlen($password) < 8) {
+        $passwordError = "Password must be at least 8 characters";
+        $isErrors = true;
+    }
+    if ($password !== $confirm) {
+        $confirmError = "Passwords do not match";
+        $isErrors = true;
+    }
+
+    // If no errors, save to database
+    if (!($isErrors)) {
+        $hashed = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmt = $conn->prepare("INSERT INTO users (username, email, password, trustRank, role) VALUES (?, ?, ?, ?, ?)");
+        $stmt->bind_param("sssss", $username, $email, $hashed, $rank, $role);
+
+        try {
+            $stmt->execute();
+            $_SESSION['success'] = "Registration successful! Please log in.";
+            header("Location: index.php");
+            exit();
+        } catch (mysqli_sql_exception $e) {
+            if (strpos($e->getMessage(), 'Duplicate') !== false) {
+                $postError = "Username or email already exists";
+            } else {
+                $postError = "Registration failed: " . $e->getMessage();
+            }
+            $isErrors = true;
+        }
+    }
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -16,49 +112,68 @@
     <div class='box'>
         <div class="container-fluid loginBackground">
             <div class="row loginBackground p-2 d-flex justify-content-center align-items-center ">
-                <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column loginShow">
+                <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column <?= ($isErrors || $error) ? '' : 'loginShow' ?>">
                     <h1>Login</h1>
-                    <form class="loginForm d-flex flex-column">
+                    <form method="POST" action="" class="loginForm d-flex flex-column">
+                        <div id="errorHelpBlock" class="form-text loginText" style="text-align: center;">
+                            <?php if ($error != '') {
+                                echo $error;
+                            } ?>
+                        </div>
                         <div class="form-floating loginInputs mb-3">
-                            <input type="email" class="form-control " id="LoginEmail" placeholder="name@example.com">
+                            <input type="email" class="form-control " id="LoginEmail" name="LoginEmail" placeholder="name@example.com">
                             <label for="LoginEmail" class="floatingLabel">Email address</label>
                         </div>
                         <div class="form-floating loginInputs mb-3">
-                            <input type="password" class="form-control " id="LoginPassword" placeholder="password">
+                            <input type="password" class="form-control " id="LoginPassword" name="LoginPassword" placeholder="password">
                             <label for="LoginPassword" class="floatingLabel">Password</label>
-                            <div id="passwordHelpBlock" class="form-text loginText">
-                                Your password must be 8-20 characters long, contain letters and numbers, and must not contain spaces, special characters, or emoji.
-                            </div>
                         </div>
-                        <button type="submit" class="loginButton mx-auto">Login</button>
+                        <button type="submit" class="loginButton mt-5 mx-auto">Login</button>
                         <div class="d-flex flex-row justify-content-center">
                             <p class="me-2">Don't have an account?</p>
                             <button id="swapToSignup" class="swapPage ms-2">Sign up</button>
                         </div>
                     </form>
                 </div>
-                <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column ">
+                <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column <?= $isErrors ? 'loginShow' : '' ?>">
                     <h1>Sign up</h1>
-                    <form class="loginForm d-flex flex-column">
-                        <div class="form-floating loginInputs mb-3">
-                            <input type="email" class="form-control " id="LoginEmail" placeholder="name@example.com"
-                                required>
-                            <label for="LoginEmail" class="floatingLabel">Email address</label>
+                    <form method="POST" action="" enctype="multipart/form-data" class="loginForm d-flex flex-column">
+                        <div id="errorHelpBlock" class="form-text loginText" style="text-align: center;">
+                            <?php if ($isErrors == true) {
+                                if ($confirmError != '') {
+                                    echo $confirmError;
+                                } else if ($passwordError != '') {
+                                    echo $passwordError;
+                                } else if ($usernameError != '') {
+                                    echo $usernameError;
+                                } else if ($emailError != '') {
+                                    echo $emailError;
+                                } else if ($postError != '') {
+                                    echo $postError;
+                                }
+                            } ?>
                         </div>
                         <div class="form-floating loginInputs mb-3">
-                            <input type="text" class="form-control " id="signupUsername" placeholder="Jane Doe"
+                            <input type="email" class="form-control " id="signupEmail" name="signupEmail" placeholder="name@example.com"
+                                required>
+                            <label for="signupEmail" class="floatingLabel">Email address</label>
+                        </div>
+                        <div class="form-floating loginInputs mb-3">
+                            <input type="text" class="form-control " id="signupUsername" name="signupUsername" placeholder="DoeTheDeer123"
                                 required>
                             <label for="signupUsername" class="floatingLabel">Username</label>
                         </div>
                         <div class="form-floating loginInputs mb-3">
-                            <input type="password" class="form-control " id="LoginPassword" placeholder="password"
+                            <input type="password" class="form-control " id="signupPassword" name="signupPassword" placeholder="password"
                                 required>
-                            <label for="LoginPassword" class="floatingLabel">Password</label>
-                            <div id="passwordHelpBlock" class="form-text loginText">
-                                Your password must be 8-20 characters long, contain letters and numbers, and must not contain spaces, special characters, or emoji.
-                            </div>
+                            <label for="signupPassword" class="floatingLabel">Password</label>
                         </div>
-                        <button type="submit" class="loginButton mx-auto">Sign Up</button>
+                        <div class="form-floating loginInputs mb-3">
+                            <input type="password" class="form-control " id="signupConfirm" name="signupConfirm" placeholder="password"
+                                required>
+                            <label for="signupConfirm" class="floatingLabel">Confirm your Password</label>
+                        </div>
+                        <button type="submit" class="loginButton mt-4 mx-auto">Sign Up</button>
                         <div class="d-flex flex-row justify-content-center">
                             <p class="me-2">Already have an account?</p>
                             <button id="swapToLogin" class="swapPage ms-2">Log in</button>
@@ -76,6 +191,7 @@
         <div class="wave -seven"></div>
     </div>
 
+    <script src="js/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="script.js"></script>
 </body>

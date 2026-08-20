@@ -1,5 +1,12 @@
 <?php
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+require_once '../backend/config.php';
+
+$tags = [];
+$tagResult = $conn->query("SELECT * FROM tags");
+while ($row = $tagResult->fetch_assoc()) {
+    $tags[] = $row;
+}
 
 use Cloudinary\Configuration\Configuration;
 use Cloudinary\Api\Upload\UploadApi;
@@ -16,8 +23,8 @@ Configuration::instance([
 ]);
 
 $messages = [];
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
+$errors = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values'])) {
     // Check if files were uploaded
     if (isset($_FILES["filesToUpload"]) && is_array($_FILES["filesToUpload"]["name"])) {
 
@@ -33,7 +40,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
 
             // Skip if no file was selected in this slot or an error occurred
             if ($fileError !== UPLOAD_ERR_OK) {
-                $messages[] = "File '{$fileName}' failed to upload to the server.";
                 continue;
             }
 
@@ -41,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
 
             // Validate file format extension
             if (!in_array($imageFileType, $allowedTypes)) {
-                $messages[] = "Skipped '{$fileName}': Only JPG, JPEG, PNG, GIF, MP4, and MOV files are allowed.";
+                $errors[] = "Skipped '{$fileName}': Only JPG, JPEG, PNG, GIF, MP4, and MOV files are allowed.";
                 continue;
             }
 
@@ -49,15 +55,90 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
             try {
                 $response = $uploadApi->upload($fileTmpPath);
                 $imageUrl = $response['secure_url'];
-                $messages[] = "Successfully uploaded '{$fileName}'! <a href='{$imageUrl}' target='_blank'>View Image</a>";
+                $messages[] = $imageUrl;
             } catch (Exception $e) {
-                $messages[] = "Cloudinary Error on '{$fileName}': " . $e->getMessage();
+                $errors[] = "Cloudinary Error on '{$fileName}': " . $e->getMessage();
             }
         }
     } else {
-        $messages[] = "Please select valid files to upload.";
+        $errors[] = "Please select valid files to upload.";
     }
+
+
+    $selectedValues = [];
+
+    $selectedValuesIDs = [];
+    $selectedValues = json_decode($_POST['selected_values'], false) ?? [];
+    $title = trim($_POST['CreateTitle'] ?? '');
+    $body = trim($_POST['CreateBody'] ?? '');
+    $date = date('Y-m-d H:i:s');
+
+
+    if ($title === '')        $errors[] = 'Give your sighting a title.';
+    if ($body === '')  $errors[] = 'Describe what you saw.';
+    if (empty($selectedValues)) {
+        $errors[] = 'Please choose at least one tag.';
+    } else {
+        // Extract tag IDs directly from strings like "option1", "option2"
+        foreach ($selectedValues as $tagValue) {
+            $tagID = (int) filter_var($tagValue, FILTER_SANITIZE_NUMBER_INT);
+            if ($tagID > 0) {
+                $selectedValuesIDs[] = $tagID;
+            }
+        }
+    }
+
+
+    if (empty($errors)) {
+        $stmt = $conn->prepare(
+            "INSERT INTO posts (userID, title, body, createdAt)
+             VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param(
+            "isss",
+            $_SESSION['userID'],
+            $title,
+            $body,
+            $date
+        );
+        $stmt->execute();
+        $insertedID = $stmt->insert_id;
+        $stmt->close();
+
+        if (count($messages) > 0) {
+            foreach ($messages  as $url) {
+                $stmt = $conn->prepare(
+                    "INSERT INTO postimages (postID, imageURL)
+                 VALUES (?, ?)"
+                );
+                $stmt->bind_param(
+                    "is",
+                    $insertedID,
+                    $url,
+                );
+                $stmt->execute();
+                $stmt->close();
+            }
+        }
+
+        foreach ($selectedValuesIDs  as $ids) {
+            $stmt = $conn->prepare(
+                "INSERT INTO taglinks (postID, tagID)
+                 VALUES (?, ?)"
+            );
+            $stmt->bind_param(
+                "ii",
+                $insertedID,
+                $ids,
+            );
+            $stmt->execute();
+            $stmt->close();
+        }
+    }
+    header("Location: " . $_SERVER['PHP_SELF']);
+    exit();
 }
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,7 +158,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
 <body>
 
     <?php function RenderModal()
-    { ?>
+    {
+        global $tags, $errors;
+    ?>
 
         <div class="modal fade" id="createModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -90,15 +173,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
                     <div class="modal-body">
                         <div class="d-flex justify-content-center">
                             <h1 class="modal-title" id="exampleModalLabel">Create a Post</h1>
+                            <p><?php foreach ($errors as $error) {
+                                    echo $error;
+                                } ?></p>
                         </div>
-                        <form method="post" enctype="multipart/form-data">
+                        <form method="post" enctype="multipart/form-data" id="postForm">
 
                             <div class="form-floating createInputs mb-3">
-                                <input required type="text" class="form-control " id="CreateTitle" placeholder="Title...">
+                                <input required type="text" class="form-control " id="CreateTitle" name="CreateTitle" placeholder="Title...">
                                 <label for="CreateTitle" class="floatingLabel">Title</label>
                             </div>
                             <div class="mb-3 createInputs">
-                                <textarea required class="form-control" id="CreateBody" rows="3" placeholder="What's on your mind..."></textarea>
+                                <textarea required class="form-control" id="CreateBody" name="CreateBody" rows="3" placeholder="What's on your mind..."></textarea>
                             </div>
 
                             <div class="image-upload createInputs">
@@ -125,26 +211,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
                                                 </button>
                                             </div>
                                             <div class="multiselect-dropdown">
-                                                <div class="multiselect-option" data-value="option1">
-                                                    <input type="checkbox" class="form-check-input">
-                                                    <span>Technology</span>
-                                                </div>
-                                                <div class="multiselect-option" data-value="option2">
-                                                    <input type="checkbox" class="form-check-input">
-                                                    <span>Art</span>
-                                                </div>
-                                                <div class="multiselect-option" data-value="option3">
-                                                    <input type="checkbox" class="form-check-input">
-                                                    <span>Life Advice</span>
-                                                </div>
-                                                <div class="multiselect-option" data-value="option4">
-                                                    <input type="checkbox" class="form-check-input">
-                                                    <span>Nature</span>
-                                                </div>
-                                                <div class="multiselect-option" data-value="option5">
-                                                    <input type="checkbox" class="form-check-input">
-                                                    <span>Gaming</span>
-                                                </div>
+                                                <?php foreach ($tags as $tag): ?>
+                                                    <div class="multiselect-option" data-value="option<?php echo $tag['tagID'] ?>">
+                                                        <input type="checkbox" class="form-check-input">
+                                                        <span><?php echo $tag['tagName'] ?></span>
+                                                    </div>
+                                                <?php endforeach; ?>
                                                 <div class="multiselect-no-results" style="display: none;">
                                                     <span class="text-muted">No results found</span>
                                                 </div>
@@ -153,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["submit"])) {
                                     </div>
                                 </div>
                             </div>
-
+                            <input type="hidden" name="selected_values" id="selectedValuesInput">
                             <div class="row d-flex justify-content-md-end justify-content-center">
                                 <div class="col-lg-3 col-6 pe-5 pb-3">
                                     <button id="createSubmit" type="submit" value="Upload Images" name="submit" class="loginButton">Create Post</button>

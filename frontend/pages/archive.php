@@ -81,9 +81,7 @@
             </div>
             <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                 <?php require_once '../components/postCardProfile.php';
-                renderPostCard("archiveCards");
-                renderPostCard("archiveCards");
-                renderPostCard("archiveCards");
+
                 ?>
             </div>
         </div>

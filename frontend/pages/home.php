@@ -31,9 +31,7 @@
                 <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                     <h2 class="homePageTitles mb-4">This Week's newest</h2>
                     <?php require_once '../components/postCardProfile.php';
-                    renderPostCard("homeCards");
-                    renderPostCard("homeCards");
-                    renderPostCard("homeCards");
+
                     ?>
                     <a href="posts.php" class="loginButton mt-4">View More</a>
                 </div>
@@ -42,9 +40,7 @@
                 <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                     <h2 class="homePageTitles mb-4">About to be Archived</h2>
                     <?php require_once '../components/postCardProfile.php';
-                    renderPostCard("homeCards");
-                    renderPostCard("homeCards");
-                    renderPostCard("homeCards");
+ 
                     ?>
                     <a href="posts.php" class="loginButton mt-4">View More</a>
                 </div>
@@ -53,9 +49,7 @@
                 <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                     <h2 class="homePageTitles mb-4">Community Favourites</h2>
                     <?php require_once '../components/postCardProfile.php';
-                    renderPostCard("homeCards");
-                    renderPostCard("homeCards");
-                    renderPostCard("homeCards");
+
                     ?>
                     <a href="posts.php" class="loginButton mt-4">View More</a>
                 </div>
