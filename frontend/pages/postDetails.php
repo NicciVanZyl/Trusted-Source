@@ -7,13 +7,13 @@ if ($id <= 0) {
   header('Location: ../index.php');
   exit;
 }
-
+$imgDisplayString = '';
 $stmt = $conn->prepare(
   "SELECT p.postID, p.title, p.body, u.username,
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount
      FROM posts p 
      INNER JOIN users   u  ON  p.userID  = u.userID
-     WHERE p.postID = ?"
+     WHERE postID = ?"
 );
 $stmt->bind_param("i", $id);
 $stmt->execute();
@@ -21,7 +21,7 @@ $post = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
 $stmt = $conn->prepare(
-  "SELECT img.imageURL FROM postimages img WHERE p.postID = ?"
+  "SELECT img.imageURL FROM postimages img WHERE postID = ?"
 );
 $stmt->bind_param("i", $id);
 $stmt->execute();
@@ -33,7 +33,7 @@ $stmt = $conn->prepare(
   "SELECT c.commentID, c.body, u.username, c.likes 
      FROM comments c 
      INNER JOIN users u ON c.userID = u.userID 
-     WHERE c.postID = ?"
+     WHERE postID = ?"
 );
 $stmt->bind_param("i", $id);
 $stmt->execute();
@@ -55,7 +55,7 @@ if (!empty($comments)) {
     "SELECT r.replyID, r.commentID, r.body, u.username, r.likes 
          FROM replies r 
          INNER JOIN users u ON r.userID = u.userID 
-         WHERE r.commentID IN ($commentIDs)"
+         WHERE commentID IN ($commentIDs)"
   );
 
   // Group each reply into its parent comment's 'replies' array
@@ -74,7 +74,7 @@ if (is_logged_in()) {
   $voted = $lStmt->num_rows > 0;
   $lStmt->close();
 
-  $sStmt = $conn->prepare("SELECT 1 FROM votedfor WHERE userID = ? AND postID = ?");
+  $sStmt = $conn->prepare("SELECT 1 FROM saves WHERE userID = ? AND postID = ?");
   $sStmt->bind_param("ii", $_SESSION['userID'], $id);
   $sStmt->execute();
   $sStmt->store_result();
@@ -82,6 +82,33 @@ if (is_logged_in()) {
   $sStmt->close();
 }
 
+$errors = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
+  $commentBody = trim($_POST['commentBody'] ?? '');
+  $likes = 0;
+
+  if ($commentBody === '') {
+    $errors[] = 'Please add content to your comment.';
+  }
+
+  if (empty($errors)) {
+    $stmt = $conn->prepare(
+      "INSERT INTO comments (userID, postID, body, likes)
+             VALUES (?, ?, ?, ?)"
+    );
+    $stmt->bind_param(
+      "iisi",
+      $_SESSION['userID'],
+      $id,
+      $commentBody,
+      $likes
+    );
+    $stmt->execute();
+    $stmt->close();
+    header("Location: " . $_SERVER['PHP_SELF']);
+    exit();
+  }
+}
 
 ?>
 
@@ -103,8 +130,10 @@ if (is_logged_in()) {
   <?php
   include '../components/navbar.php';
   include '../components/createPostModal.php';
+  include '../components/flagModal.php';
   include '../components/commentsContainer.php';
   RenderModal();
+  RenderFlagModal($id);
   ?>
 
   <div class="container-fluid">
@@ -113,65 +142,61 @@ if (is_logged_in()) {
         <h1 class="postDetailsTitle mb-3"><?php echo htmlspecialchars($post['title']) ?></h1>
         <h2 class="postDetailsPoster mb-5"><?php echo htmlspecialchars($post['username']) ?></h2>
 
+        <?php
+        if (($postImages->num_rows > 0)) {
 
-        <div class="imageContainer mb-5">
-          <div id="postDetailsCarousel" class="carousel slide">
-            <div class="carousel-indicators">
-              <?php
-              $counter = 0;
-              while ($img = $postImages->fetch_assoc()):
-                $url = $img['imageURL'];
-                if ($counter == 0) {
-                  $isActive = 'active';
-                } else {
-                  $isActive = '';
-                }
-              ?>
-                <button type="button" data-bs-target="#postDetailsCarousel" data-bs-slide-to="0" class="<?= $isActive ?>"></button>
-              <?php endwhile; ?>
-            </div>
-            <div class="carousel-inner">
-              <?php
-              $counter = 0;
-              while ($img = $postImages->fetch_assoc()):
-                $url = $img['imageURL'];
-                if ($counter == 0) {
-                  $isActive = 'active';
-                } else {
-                  $isActive = '';
-                }
-              ?>
-                <div class="carousel-item <?= $isActive ?>">
-                  <img src="<?php echo $url ?>" class="d-block w-100" alt="...">
-                </div>
+        ?>
 
-              <?php endwhile; ?>
+          <div class="imageContainer mb-5">
+            <div id="postDetailsCarousel" class="carousel slide">
+              <div class="carousel-indicators">
+                <?php
+                $counter = 0;
+                while ($img = $postImages->fetch_assoc()):
+                  $url = $img['imageURL'];
+                  if ($counter == 0) {
+                    $isActive = 'active';
+                  } else {
+                    $isActive = '';
+                  }
+                  $imgDisplayString .= " <div class='carousel-item $isActive'>
+                    <img src='$url' class='d-block w-100' alt='...'>
+                  </div>";
+                ?>
+                  <button type="button" data-bs-target="#postDetailsCarousel" data-bs-slide-to="<?= $counter ?>" class="<?= $isActive ?>"></button>
+                <?php $counter++;
+                endwhile; ?>
+              </div>
+              <div class="carousel-inner">
+                <?php
+                echo $imgDisplayString;
+                ?>
+              </div>
+              <button class="carousel-control-prev" type="button" data-bs-target="#postDetailsCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#postDetailsCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+              </button>
             </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#postDetailsCarousel" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#postDetailsCarousel" data-bs-slide="next">
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Next</span>
-            </button>
           </div>
-        </div>
-
+        <?php } ?>
         <p class="postBody "> <?php echo htmlspecialchars($post['body']) ?></p>
       </div>
     </div>
     <div class="row ms-3">
       <div class="col d-flex">
         <div class="d-flex flex-row align-items-center detailsLike">
-          <input type="checkbox" class="IconButtons IconButtonsLike" <?= ($voted) ? '' : 'checked' ?>>
+          <input id="postLike" type="checkbox" class="IconButtons IconButtonsLike" data-id="<?= htmlspecialchars($id) ?>" data-type="vote" <?= ($voted) ? 'checked' : '' ?>>
           <p id="likeTotal"><?php echo htmlspecialchars($post['voteCount']) ?></p>
         </div>
         <div class="d-flex flex-row mx-1 align-items-center">
-          <input type="checkbox" class="IconButtons IconButtonsSave" <?= ($saved) ? '' : 'checked' ?>>
+          <input id="postSave" type="checkbox" class="IconButtons IconButtonsSave" data-id="<?= htmlspecialchars($id) ?>" data-type="save" <?= ($saved) ? 'checked' : '' ?>>
         </div>
         <div class="d-flex flex-row mx-1 align-items-center">
-          <input type="checkbox" class="IconButtons IconButtonsFlag">
+          <button type="button" data-bs-toggle="modal" data-bs-target="#flagModal" class="IconButtons IconButtonsFlag"></button>
         </div>
       </div>
     </div>
@@ -182,12 +207,12 @@ if (is_logged_in()) {
 
         <div class="commentBox mb-4">
           <p>Write a comment</p>
-          <form action="">
+          <form method="post" enctype="multipart/form-data" id="postComment">
             <div class=" my-3 mt-4 createInputsComment">
-              <textarea required class="form-control createComment" id="" rows="3" placeholder="What's on your mind..."></textarea>
+              <textarea required class="form-control createComment" name="commentBody" rows="3" placeholder="What's on your mind..."></textarea>
               <div class="commentReplyButton mt-3 d-flex flex-row justify-content-end gap-4">
                 <button class="createCommentCancel" type="reset">Cancel</button>
-                <button class="createCommentPost" type="submit">Post</button>
+                <button class="createCommentPost" name="postComment" type="submit">Post</button>
               </div>
             </div>
           </form>
@@ -196,10 +221,9 @@ if (is_logged_in()) {
         <?php
 
         foreach ($comments as $comment) {
-          echo $comment['body'];
-          renderCommentCards("", $comment['username'], $comment['body'], $comment['likes'], count($comment['replies']),$comment['commentID']);
+          renderCommentCards("", $comment['username'], $comment['body'], $comment['likes'], count($comment['replies']), $comment['commentID']);
           foreach ($comment['replies'] as $reply) {
-            echo $reply['body'];
+            renderCommentCards("subComment", $reply['username'], $reply['body'], $reply['likes'], 0, $reply['replyID']);
           }
         }
         ?>

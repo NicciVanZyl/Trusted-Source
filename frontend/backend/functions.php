@@ -27,7 +27,8 @@ if (session_status() === PHP_SESSION_NONE) {
  *  So instead of  echo $row['title'];  we always write
  *  echo e($row['title']);
  * ---------------------------------------------------------- */
-function e($text) {
+function e($text)
+{
     return htmlspecialchars($text ?? '', ENT_QUOTES, 'UTF-8');
 }
 
@@ -36,7 +37,8 @@ function e($text) {
  *  Used after a successful login, post, like, etc. The exit
  *  is important: it prevents the rest of the script running.
  * ---------------------------------------------------------- */
-function redirect($page) {
+function redirect($page)
+{
     header('Location: ' . $page);
     exit;
 }
@@ -45,8 +47,9 @@ function redirect($page) {
  *  is_logged_in()  —  true if a member id is stored in the
  *  session (i.e. they logged in successfully earlier).
  * ---------------------------------------------------------- */
-function is_logged_in() {
-    return isset($_SESSION['member_id']);
+function is_logged_in()
+{
+    return isset($_SESSION['userID']);
 }
 
 /* ------------------------------------------------------------
@@ -54,8 +57,9 @@ function is_logged_in() {
  *  is 2 (moderator). We stored role_id in the session at login.
  *  This is what protects the "approve posts" screen.
  * ---------------------------------------------------------- */
-function is_moderator() {
-    return is_logged_in() && (int)$_SESSION['role_id'] === 2;
+function is_moderator()
+{
+    return is_logged_in() && $_SESSION['role'] != "user";
 }
 
 /* ------------------------------------------------------------
@@ -63,9 +67,10 @@ function is_moderator() {
  *  should only work when signed in (posting, liking, etc).
  *  If they're not logged in, bounce them to the login page.
  * ---------------------------------------------------------- */
-function require_login() {
+function require_login()
+{
     if (!is_logged_in()) {
-        redirect('login.php');
+        redirect('../index.php');
     }
 }
 
@@ -74,8 +79,9 @@ function require_login() {
  *  moderator role. Guards the moderation screen server-side so
  *  a citizen can't reach it just by typing the URL.
  * ---------------------------------------------------------- */
-function require_moderator() {
+function require_moderator()
+{
     if (!is_moderator()) {
-        redirect('index.php');
+        redirect('../pages/home.php');
     }
 }

@@ -2,10 +2,10 @@
 require_once 'backend/config.php';
 $error = '';
 // If already logged in, go to dashboard
-if (isset($_SESSION['user_id'])) {
-    header("Location: pages/home.php");
-    exit();
-}
+// if (isset($_SESSION['userID'])) {
+//     header("Location: pages/home.php");
+//     exit();
+// }
 
 // Handle login form
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -24,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // Password matches — log them in
             $_SESSION['userID'] = $user['userID'];
             $_SESSION['username'] = $user['username'];
+            $_SESSION['role'] = $user['role'];
             header("Location: pages/home.php");
             exit();
         } else {

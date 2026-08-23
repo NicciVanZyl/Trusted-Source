@@ -24,7 +24,7 @@ Configuration::instance([
 
 $messages = [];
 $errors = [];
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values']) && isset($_POST['create'])) {
     // Check if files were uploaded
     if (isset($_FILES["filesToUpload"]) && is_array($_FILES["filesToUpload"]["name"])) {
 
@@ -74,12 +74,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values'])) {
     $date = date('Y-m-d H:i:s');
 
 
-    if ($title === '')        $errors[] = 'Give your sighting a title.';
-    if ($body === '')  $errors[] = 'Describe what you saw.';
+    if ($title === '')        $errors[] = 'Give your post a title.';
+    if ($body === '')  $errors[] = 'Please fill in your posts body';
     if (empty($selectedValues)) {
         $errors[] = 'Please choose at least one tag.';
     } else {
-       
+
         foreach ($selectedValues as $tagValue) {
             $tagID = (int) filter_var($tagValue, FILTER_SANITIZE_NUMBER_INT);
             if ($tagID > 0) {
@@ -228,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values'])) {
                             <input type="hidden" name="selected_values" id="selectedValuesInput">
                             <div class="row d-flex justify-content-md-end justify-content-center">
                                 <div class="col-lg-3 col-6 pe-5 pb-3">
-                                    <button id="createSubmit" type="submit" value="Upload Images" name="submit" class="loginButton">Create Post</button>
+                                    <button id="createSubmit" type="submit" value="Upload Images" name="create" class="loginButton">Create Post</button>
                                 </div>
                             </div>
                         </form>

@@ -1,20 +1,20 @@
 //close menu after tab is selected
 try {
   document.querySelectorAll('#profileTabs .nav-link').forEach(link => {
-  link.addEventListener('click', () => {
-    document.getElementById('burgerMenu').classList.remove('show');
+    link.addEventListener('click', () => {
+      document.getElementById('burgerMenu').classList.remove('show');
+    });
   });
-});
 
-var buttons = document.getElementsByClassName('burgerBtn');
-for (var i = 0; i < buttons.length; i++) {
-  buttons[i].addEventListener('click', () => {
-    document.getElementById('burgerMenu').classList.toggle('show')
-  });
-};
+  var buttons = document.getElementsByClassName('burgerBtn');
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener('click', () => {
+      document.getElementById('burgerMenu').classList.toggle('show')
+    });
+  };
 
 } catch {
-  
+
 }
 
 try {
@@ -147,25 +147,29 @@ try {
 } catch {
 
 }
+try {
+  function clearCreateModal() {
+    let msCreatePost;
 
-function clearCreateModal() {
-  let msCreatePost;
+    const modal = document.getElementById('createModal');
+    modal.addEventListener('hidden.bs.modal', function () {
+      const form = modal.querySelector('form');
+      if (form) form.reset();
 
-  const modal = document.getElementById('createModal');
-  modal.addEventListener('hidden.bs.modal', function () {
-    const form = modal.querySelector('form');
-    if (form) form.reset();
+      // Clear image/video previews
+      const previewContainer = document.getElementById('previewContainer');
+      if (previewContainer) previewContainer.innerHTML = '';
 
-    // Clear image/video previews
-    const previewContainer = document.getElementById('previewContainer');
-    if (previewContainer) previewContainer.innerHTML = '';
+      // Clear multiselect badges
+      if (msCreatePost) {
+        msCreatePost.clearAll();
+      };
+    });
+  }
+} catch {
 
-    // Clear multiselect badges
-    if (msCreatePost) {
-      msCreatePost.clearAll();
-    };
-  });
 }
+
 
 try {
   // Initialize the multiselect and keep a reference to it
@@ -352,7 +356,21 @@ try {
 
     // Public method to get selected values
     getSelectedValues() {
-      document.getElementById('selectedValuesInput').value = JSON.stringify(Array.from(this.selectedValues));
+      return JSON.stringify(Array.from(this.selectedValues));
+    }
+    getSelectedValuesNames() {
+      const selectedElements = Array.from(
+        this.container.querySelectorAll('.multiselect-option input[type="checkbox"]:checked')
+      );
+
+      const textValues = selectedElements.map(cb => {
+        const parent = cb.closest('.multiselect-option');
+        const span = parent ? parent.querySelector('span') : null;
+        return span ? span.textContent.trim() : parent.getAttribute('data-value');
+      });
+      console.log(textValues);
+
+      return JSON.stringify(textValues);
     }
 
     // Public method to set selected values
@@ -370,19 +388,109 @@ try {
 
   // Initialize the multiselect
   let multiselectInstances = [];
+  // Global instance references
+  let msCreatePost = null;
+  let msFlagPost = null;
 
   document.addEventListener('DOMContentLoaded', function () {
-    const multiselectContainers = document.querySelectorAll('.multiselect-container');
-    multiselectInstances = Array.from(multiselectContainers).map(
-      container => new MultiSelect(container)
-    );
-    let msContainer = document.getElementById('#modalMultiSelect');
-    msCreatePost = multiselectInstances.find(ms => {
-      return ms.parentElement == msContainer;
-    })
+    try {
+      const multiselectContainers = document.querySelectorAll('.multiselect-container');
+
+      // Instantiate all components
+      const multiselectInstances = Array.from(multiselectContainers).map(
+        container => new MultiSelect(container)
+      );
+
+      // FIX 1: Remove the '#' character when calling getElementById
+      const msModalContainer = document.getElementById('modalMultiSelect');
+      const msFlagContainer = document.getElementById('flagMultiSelect');
+
+      // FIX 2: Check container or element property instead of parentElement
+      msCreatePost = multiselectInstances.find(ms => {
+        return ms.container === msModalContainer || msModalContainer?.contains(ms.container);
+      });
+
+      msFlagPost = multiselectInstances.find(ms => {
+        return ms.container === msFlagContainer || msFlagContainer?.contains(ms.container);
+      });
+
+      // FIX 3: Attach submit listeners safely inside DOMContentLoaded
+      const createForm = document.querySelector('#createModal form');
+      if (createForm) {
+        createForm.addEventListener('submit', () => {
+          const hiddenInput = document.getElementById('selectedValuesInput');
+          if (hiddenInput && msCreatePost) {
+            hiddenInput.value = msCreatePost.getSelectedValues();
+          }
+        });
+      }
+
+      const flagForm = document.querySelector('#flagModal form') || document.getElementById('flagForm');
+      if (flagForm) {
+        flagForm.addEventListener('submit', () => {
+          const hiddenInput = document.getElementById('selectedValuesFlag');
+          if (hiddenInput && msFlagPost) {
+            hiddenInput.value = msFlagPost.getSelectedValuesNames();
+          }
+        });
+      }
+
+    } catch (error) {
+      console.error("Multiselect initialization error:", error);
+    }
   });
-  document.querySelector('#createModal form').addEventListener('submit', (e) => {
-    msCreatePost.getSelectedValues();
+} catch {
+  console.log("No");
+
+}
+
+
+try {
+  document.addEventListener('change', function (e) {
+    const checkbox = e.target;
+    if (!checkbox) return;
+
+    // Check if target is a post button or comment button
+    const isPostAction = checkbox.classList.contains('IconButtons');
+    const isCommentAction = checkbox.classList.contains('IconButtonsComment');
+
+    if (!isPostAction && !isCommentAction) return;
+
+    const targetId = checkbox.getAttribute('data-id');
+    const targetType = checkbox.getAttribute('data-type');
+    const isChecked = checkbox.checked;
+
+    // Select the appropriate text element for updating count
+    const countElem = isPostAction
+      ? document.getElementById('likeTotal')
+      : checkbox.parentElement.querySelector('.commentLike');
+
+    let currentCount = countElem ? (parseInt(countElem.textContent, 10) || 0) : 0;
+
+    fetch('../backend/likeHandler.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: targetId,
+        type: targetType,
+        action: isChecked ? 'like' : 'unlike'
+      })
+    })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          if (countElem && (targetType === 'vote' || targetType === 'comment' || targetType === 'subComment')) {
+            countElem.textContent = isChecked ? currentCount + 1 : Math.max(0, currentCount - 1);
+          }
+        } else {
+          checkbox.checked = !isChecked; // Revert checkbox state
+          alert(data.message || 'Error updating state.');
+        }
+      })
+      .catch(err => {
+        checkbox.checked = !isChecked; // Revert on network failure
+        console.error('AJAX Error:', err);
+      });
   });
 } catch {
 

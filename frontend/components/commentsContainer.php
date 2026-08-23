@@ -1,3 +1,35 @@
+<?php
+$errors = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $commentBody = trim($_POST['commentReply'] ?? '');
+    $likes = 0;
+    $commentID = ($_POST['commentID'] ?? 0);
+
+    if ($commentBody === '') {
+        $errors[] = 'Please add content to your reply.';
+    }
+
+    if (empty($errors)) {
+        $stmt = $conn->prepare(
+            "INSERT INTO replies (userID, commentID, body, likes)
+             VALUES (?, ?, ?, ?)"
+        );
+        $stmt->bind_param(
+            "iisi",
+            $_SESSION['userID'],
+            $commentID,
+            $commentBody,
+            $likes
+        );
+        $stmt->execute();
+        $stmt->close();
+        header("Location: " . $_SERVER['PHP_SELF']);
+        exit();
+    }
+}
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -36,10 +68,13 @@
                         <?php } ?>
 
                         <div class="d-flex flex-row align-items-center detailsLike">
-                            <input type="checkbox" class="IconButtonsComment IconButtonsLike">
+                            <input type="checkbox"
+                                class="IconButtonsComment IconButtonsLike"
+                                data-id="<?= htmlspecialchars($commentID) ?>"
+                                data-type="<?= ($subComment === 'subComment') ? 'subComment' : 'comment' ?>">
                             <p class="commentLike"><?= $likeTotal ?></p>
                         </div>
-                        
+
                         <?php if ($subComment != "subComment") { ?>
                             <button class=" replyButton commentIcon d-flex align-items-center gap-2">
                                 <i class="fa-regular fa-comment fa-lg"></i>
@@ -50,10 +85,11 @@
                     </div>
                     <?php if ($subComment != "subComment") { ?>
                         <div class="replyBox replyHidden">
-                            <form action="">
+                            <form method="post" enctype="multipart/form-data" id="postComment">
                                 <div class=" my-3 mt-4 createInputsComment">
-                                    <textarea required class="form-control commentReply" id="" rows="3" placeholder="What's on your mind..."></textarea>
+                                    <textarea required class="form-control commentReply" name="commentReply" rows="3" placeholder="What's on your mind..."></textarea>
                                     <div class="commentReplyButton mt-3 d-flex flex-row justify-content-end gap-4">
+                                        <input type="hidden" name="commentID" value="<?= $commentID ?>">
                                         <button class="commentCancel" type="reset">Cancel</button>
                                         <button class="commentPost" type="submit">Post</button>
                                     </div>

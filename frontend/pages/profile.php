@@ -1,5 +1,7 @@
 <?php
+ob_start();
 require_once '../backend/config.php';
+require_once '../backend/functions.php';
 
 // Check if user is logged in
 if (!isset($_SESSION['userID'])) {
@@ -53,6 +55,22 @@ $stmt->execute();
 $saves = $stmt->get_result();
 $stmt->close();
 
+if (is_moderator()) {
+    $stmt = $conn->prepare(
+        "SELECT f.postID, f.body AS flagBody, f.flagReason, f.flagID, u.username, p.title, p.body, p.postID,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM flags f 
+     INNER JOIN posts   p  ON  p.postID  = f.postID
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     "
+    );
+    $stmt->execute();
+    $reports = $stmt->get_result();
+    $stmt->close();
+}
+
 // Handle logout
 if (isset($_GET['logout'])) {
     session_destroy();
@@ -83,6 +101,7 @@ if (isset($_GET['logout'])) {
     include '../components/navbar.php';
     include '../components/createPostModal.php';
     include '../components/postCardProfile.php';
+    include '../components/reportCards.php';
     RenderModal();
     ?>
 
@@ -97,14 +116,18 @@ if (isset($_GET['logout'])) {
             <li class='nav-item'>
                 <a class='nav-link' data-bs-toggle='tab' href='#savedTab'>Saved</a>
             </li>
-            <li class='nav-item'>
-                <a class='nav-link' data-bs-toggle='tab' href='#adminDash'>Admin Dashboard</a>
-            </li>
+            <?php
+            if (is_moderator()) {
+            ?>
+                <li class='nav-item'>
+                    <a class='nav-link' data-bs-toggle='tab' href='#adminDash'>Admin Dashboard</a>
+                </li>
+            <?php } ?>
         </ul>
     </div>
 
     <div class="tab-content">
-        <div class="tab-pane fade" id="profileTab">
+        <div class="tab-pane fade  show active" id="profileTab">
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
@@ -189,7 +212,7 @@ if (isset($_GET['logout'])) {
             </div>
         </div>
 
-        <div class="tab-pane fade  show active" id="postsTab">
+        <div class="tab-pane fade" id="postsTab">
             <div class="container-fluid profileContainer">
                 <button class="floatingButton " data-bs-toggle="modal" data-bs-target="#createModal"><i class="fa-solid fa-plus fa-lg"></i></button>
                 <div class="row profileImagesContainer">
@@ -260,41 +283,48 @@ if (isset($_GET['logout'])) {
                 </div>
             </div>
         </div>
-        <div class="tab-pane fade " id="adminDash">
-            <div class="container-fluid profileContainer">
-                <div class="row profileImagesContainer">
-                    <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                        <div class="imgContainer p-0">
-                            <h1 class="centeredHeaderText">Admin Dashboard</h1>
+        <?php if (is_moderator()) { ?>
+
+
+            <div class="tab-pane fade " id="adminDash">
+                <div class="container-fluid profileContainer">
+                    <div class="row profileImagesContainer">
+                        <div class="col-sm-12 d-flex flex-column align-items-center p-0">
+                            <div class="imgContainer p-0">
+                                <h1 class="centeredHeaderText">Admin Dashboard</h1>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row profileButtonsContainer">
+                        <div class="d-flex flex-row justify-content-between px-5 mt-4 profileIcons">
+                            <?php include '../components/burgerMenu.php' ?>
+                        </div>
+                    </div>
+                    <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+                        <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
+                            <h2 class="homePageTitles mb-4">Reported Posts</h2>
+                            <?php
+
+                            while ($r = $reports->fetch_assoc()):
+                                $id = $r['postID'];
+                                $flagID = $r['flagID'];
+                                $reasons = $r['flagReason'];
+                                $flagBody = $r['flagBody'];
+                                $title = $r['title'];
+                                $body = $r['body'];
+                                $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                                $username = $r['username'];
+                                $voteCount = $r['voteCount'];
+                                $commentCount = $r['commentCount'];
+                                $saveCount = $r['saveCount'];
+                                renderReportCards("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount, $reasons, $flagBody, $flagID);
+                            ?>
+                            <?php endwhile; ?>
                         </div>
                     </div>
                 </div>
-                <div class="row profileButtonsContainer">
-                    <div class="d-flex flex-row justify-content-between px-5 mt-4 profileIcons">
-                        <?php include '../components/burgerMenu.php' ?>
-                    </div>
-                </div>
-                <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
-                    <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
-                        <h2 class="homePageTitles mb-4">Reported Posts</h2>
-                        <?php
-
-                        while ($r = $saves->fetch_assoc()):
-                            $id = $r['postID'];
-                            $title = $r['title'];
-                            $body = $r['body'];
-                            $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
-                            $username = $r['username'];
-                            $voteCount = $r['voteCount'];
-                            $commentCount = $r['commentCount'];
-                            $saveCount = $r['saveCount'];
-                            renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
-                        ?>
-                        <?php endwhile; ?>
-                    </div>
-                </div>
             </div>
-        </div>
+        <?php } ?>
     </div>
     <div class="box">
         <div class="wave"></div>
