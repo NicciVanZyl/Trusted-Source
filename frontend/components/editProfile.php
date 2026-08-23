@@ -1,0 +1,225 @@
+<?php
+require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+require_once '../backend/config.php';
+
+use Cloudinary\Configuration\Configuration;
+use Cloudinary\Api\Upload\UploadApi;
+use Dotenv\Dotenv;
+
+// Initialize Dotenv (Point to the directory containing your .env file)
+$dotenv = Dotenv::createImmutable(dirname(__DIR__, 2));
+$dotenv->load();
+
+// Fetch credentials securely from environment variables
+Configuration::instance([
+    'cloud' => [
+        'cloud_name' => $_ENV['CLOUDINARY_CLOUD_NAME'],
+        'api_key'    => $_ENV['CLOUDINARY_API_KEY'],
+        'api_secret' => $_ENV['CLOUDINARY_API_SECRET']
+    ],
+    'url' => [
+        'secure' => true
+    ]
+]);
+
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
+    $userId = $_SESSION['userID'] ?? null;
+
+    if (!$userId) {
+        $errors[] = "Unauthorized access.";
+    } else {
+        // Retrieve User Data to verify old password
+        $stmt = $conn->prepare("SELECT password FROM users WHERE userID = ?");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $user = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        $oldPassword = $_POST['passwordOld'] ?? '';
+
+        if (!$user || !password_verify($oldPassword, $user['password'])) {
+            $errors[] = "Invalid current password.";
+        } else {
+            $fields = [];
+            $params = [];
+            $types  = '';
+
+            // Handle Text Inputs
+            $username = trim($_POST['usernameEdit'] ?? '');
+            $email    = trim($_POST['emailEdit'] ?? '');
+            $bio      = trim($_POST['bioEdit'] ?? '');
+            $newPass  = $_POST['passwordEdit'] ?? '';
+
+            if ($username !== '') {
+                $fields[] = "username = ?";
+                $params[] = $username;
+                $types .= "s";
+            }
+            if ($email !== '') {
+                $fields[] = "email = ?";
+                $params[] = $email;
+                $types .= "s";
+            }
+            if ($bio !== '') {
+                $fields[] = "bio = ?";
+                $params[] = $bio;
+                $types .= "s";
+            }
+
+            if ($newPass !== '') {
+                if (strlen($newPass) >= 8) {
+                    $fields[] = "password = ?";
+                    $params[] = password_hash($newPass, PASSWORD_DEFAULT);
+                    $types .= "s";
+                } else {
+                    $errors[] = "New password must be at least 8 characters.";
+                }
+            }
+
+            // File Handling Function
+            $uploadImage = function ($fileKey) use (&$errors) {
+                if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
+                    $allowedTypes = ["jpg", "jpeg", "png"];
+                    $fileName     = $_FILES[$fileKey]['name'];
+                    $fileTmpPath  = $_FILES[$fileKey]['tmp_name'];
+                    $ext          = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+                    if (!in_array($ext, $allowedTypes)) {
+                        $errors[] = "Invalid format for {$fileKey}. Only JPG, JPEG, and PNG allowed.";
+                        return null;
+                    }
+
+                    try {
+                        $uploadApi = new UploadApi();
+                        $response  = $uploadApi->upload($fileTmpPath);
+                        return $response['secure_url'];
+                    } catch (Exception $e) {
+                        $errors[] = "Upload failed for {$fileKey}: " . $e->getMessage();
+                    }
+                }
+                return null;
+            };
+
+            // Process Image Uploads
+            if ($bannerUrl = $uploadImage('banner')) {
+                $fields[] = "bannerImage = ?";
+                $params[] = $bannerUrl;
+                $types .= "s";
+            }
+            if ($profileUrl = $uploadImage('profile')) {
+                $fields[] = "profileImage = ?";
+                $params[] = $profileUrl;
+                $types .= "s";
+            }
+
+            // Execute Query if no errors found
+            if (empty($errors) && !empty($fields)) {
+                $sql = "UPDATE users SET " . implode(", ", $fields) . " WHERE userID = ?";
+                $params[] = $userId;
+                $types .= "i";
+
+                $stmt = $conn->prepare($sql);
+                $stmt->bind_param($types, ...$params);
+                $stmt->execute();
+                $stmt->close();
+
+                header("Location: " . $_SERVER['PHP_SELF']);
+                exit();
+            }
+        }
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="main.css">
+</head>
+
+<body>
+
+    <?php function RenderEditModal($trustRank, $username, $email)
+    {
+        global $errors;
+    ?>
+        <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header d-flex justify-content-end align-items-center">
+                        <button type="button" class="custom-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                            <i class="fa-solid fa-xmark fa-lg"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="d-flex flex-column align-items-center">
+                            <h1 class="modal-title" id="exampleModalLabel">Edit your Profile</h1>
+                            <?php if (!empty($errors)): ?>
+                                <div class="alert alert-danger w-100 mt-2">
+                                    <?php foreach ($errors as $error): ?>
+                                        <p class="mb-0"><?= htmlspecialchars($error) ?></p>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <form method="post" enctype="multipart/form-data" id="editForm">
+                            <div class="form-floating createInputs mb-3">
+                                <input type="text" class="form-control" id="usernameEdit" name="usernameEdit" value="<?= htmlspecialchars($username) ?>">
+                                <label for="usernameEdit" class="floatingLabel">Username</label>
+                            </div>
+                            <div class="form-floating createInputs mb-3">
+                                <input type="email" class="form-control" id="emailEdit" name="emailEdit" value="<?= htmlspecialchars($email) ?>">
+                                <label for="emailEdit" class="floatingLabel">Email</label>
+                            </div>
+                            <h6>Reset Password</h6>
+                            <div class="form-floating createInputs mb-3">
+                                <input required type="password" class="form-control" id="passwordOld" name="passwordOld">
+                                <label for="passwordOld" class="floatingLabel">Current Password (Required to save)</label>
+                            </div>
+                            <div class="form-floating createInputs mb-3">
+                                <input type="password" class="form-control" id="passwordEdit" name="passwordEdit">
+                                <label for="passwordEdit" class="floatingLabel">New Password (Leave blank to keep current)</label>
+                            </div>
+
+                            <?php if (in_array($trustRank, ["Fully Trusted", "Trusted", "Mostly Reliable"])): ?>
+                                <div class="mb-3 createInputs">
+                                    <textarea class="form-control" id="bioEdit" name="bioEdit" rows="3" placeholder="What's on your mind..."></textarea>
+                                </div>
+                                <div class="image-upload createInputs mb-3">
+                                    <label for="banner">Upload Banner Image <i class="fa-solid fa-images fa-lg"></i></label>
+                                    <input class="form-control" type="file" name="banner" id="banner">
+                                </div>
+                                <div class="image-upload createInputs mb-3">
+                                    <label for="profile">Upload Profile Image <i class="fa-solid fa-images fa-lg"></i></label>
+                                    <input class="form-control" type="file" name="profile" id="profile">
+                                </div>
+                            <?php else: ?>
+                                <p class="text-muted">You need a higher trust rank for further customization.</p>
+                            <?php endif; ?>
+
+                            <div class="row d-flex justify-content-md-end justify-content-center">
+                                <div class="col-lg-3 col-6 pe-5 pb-3">
+                                    <button id="editSubmit" type="submit" name="edit" class="loginButton">Save Changes</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    <?php } ?>
+
+    <script src="../js/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

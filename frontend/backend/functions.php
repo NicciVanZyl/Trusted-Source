@@ -59,7 +59,7 @@ function is_logged_in()
  * ---------------------------------------------------------- */
 function is_moderator()
 {
-    return is_logged_in() && $_SESSION['role'] != "user";
+    return is_logged_in() && $_SESSION['role'] == "admin";
 }
 
 /* ------------------------------------------------------------

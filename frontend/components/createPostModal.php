@@ -10,12 +10,18 @@ while ($row = $tagResult->fetch_assoc()) {
 
 use Cloudinary\Configuration\Configuration;
 use Cloudinary\Api\Upload\UploadApi;
+use Dotenv\Dotenv;
 
+// Initialize Dotenv (Point to the directory containing your .env file)
+$dotenv = Dotenv::createImmutable(dirname(__DIR__, 2));
+$dotenv->load();
+
+// Fetch credentials securely from environment variables
 Configuration::instance([
     'cloud' => [
-        'cloud_name' => 'kxpeig7f',
-        'api_key'    => '481829343263535',
-        'api_secret' => 'g-VWXcuALEJd4dN5b740iMIpUu4'
+        'cloud_name' => $_ENV['CLOUDINARY_CLOUD_NAME'],
+        'api_key'    => $_ENV['CLOUDINARY_API_KEY'],
+        'api_secret' => $_ENV['CLOUDINARY_API_SECRET']
     ],
     'url' => [
         'secure' => true

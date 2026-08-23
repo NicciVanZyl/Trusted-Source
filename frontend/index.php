@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $password = $_POST['LoginPassword'];
 
     // Look up user by username
-    $stmt = $conn->prepare("SELECT userID, username, password FROM users WHERE username = ? OR email = ?");
+    $stmt = $conn->prepare("SELECT userID, username, password, role FROM users WHERE username = ? OR email = ?");
     $stmt->bind_param("ss", $username, $username);
     $stmt->execute();
     $result = $stmt->get_result();

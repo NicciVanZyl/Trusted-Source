@@ -16,7 +16,7 @@ $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 
 $stmt = $conn->prepare(
-    "SELECT aa.recievedAT,  a.name, a.flavourText, a.image
+    "SELECT aa.recievedAT,  a.name, a.flavourText, a.image,aa.achievementID
     FROM aquiredachievements aa 
      INNER JOIN achievements   a  ON  a.achievementID  = aa.achievementID
       WHERE userID = ?"
@@ -24,7 +24,14 @@ $stmt = $conn->prepare(
 $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
 $userAchievements = $stmt->get_result();
+$userChecks = $userAchievements;
 $stmt->close();
+
+$recievedIDs = [];
+
+while ($u = $userChecks->fetch_assoc()) {
+    $recievedIDs[] = $u['achievementID'];
+}
 
 $stmt = $conn->prepare(
     "SELECT p.postID, p.title, p.body, u.username,
@@ -37,6 +44,7 @@ $stmt = $conn->prepare(
 );
 $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
+$postAmount = $stmt->num_rows();
 $posts = $stmt->get_result();
 $stmt->close();
 
@@ -71,6 +79,125 @@ if (is_moderator()) {
     $stmt->close();
 }
 
+$stmt = $conn->prepare(
+    "SELECT COUNT(*) AS voteTotal FROM votedfor v WHERE v.userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$voteAmount = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+$stmt = $conn->prepare(
+    "SELECT COUNT(*) AS saveTotal FROM saves s WHERE s.userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$saveAmount = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+$stmt = $conn->prepare(
+    "SELECT COUNT(*) AS commentTotal FROM comments c WHERE c.userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$commentAmount = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+
+$date = date('Y-m-d H:i:s');
+
+if ($postAmount >= 1 && $postAmount < 10) {
+    $aID = 1;
+    if (!in_array($aID, $recievedIDs, true)) {
+        $stmt = $conn->prepare("INSERT INTO aquiredachievements (userID,achievementID,recievedAT) VALUES (?,?,?)");
+        $stmt->bind_param("iis", $_SESSION['userID'], $aID, $date);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+if ($postAmount >= 10) {
+    $aID = 10;
+    if (!in_array($aID, $recievedIDs, true)) {
+        $stmt = $conn->prepare("INSERT INTO aquiredachievements (userID,achievementID,recievedAT) VALUES (?,?,?)");
+        $stmt->bind_param("iis", $_SESSION['userID'], $aID, $date);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+if ($voteAmount['voteTotal'] >= 1) {
+    $aID = 6;
+    if (!in_array($aID, $recievedIDs, true)) {
+        $stmt = $conn->prepare("INSERT INTO aquiredachievements (userID,achievementID,recievedAT) VALUES (?,?,?)");
+        $stmt->bind_param("iis", $_SESSION['userID'], $aID, $date);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+if ($voteAmount['voteTotal'] >= 10) {
+    $aID = 11;
+    if (!in_array($aID, $recievedIDs, true)) {
+        $stmt = $conn->prepare("INSERT INTO aquiredachievements (userID,achievementID,recievedAT) VALUES (?,?,?)");
+        $stmt->bind_param("iis", $_SESSION['userID'], $aID, $date);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+if ($saveAmount['saveTotal'] >= 1) {
+    $aID = 8;
+    if (!in_array($aID, $recievedIDs, true)) {
+        $stmt = $conn->prepare("INSERT INTO aquiredachievements (userID,achievementID,recievedAT) VALUES (?,?,?)");
+        $stmt->bind_param("iis", $_SESSION['userID'], $aID, $date);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+if ($commentAmount['commentTotal'] >= 1) {
+    $aID = 9;
+    if (!in_array($aID, $recievedIDs, true)) {
+        $stmt = $conn->prepare("INSERT INTO aquiredachievements (userID,achievementID,recievedAT) VALUES (?,?,?)");
+        $stmt->bind_param("iis", $_SESSION['userID'], $aID, $date);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+$stmt = $conn->prepare(
+    "SELECT aa.recievedAT,  a.name, a.flavourText, a.image,aa.achievementID
+    FROM aquiredachievements aa 
+     INNER JOIN achievements   a  ON  a.achievementID  = aa.achievementID
+      WHERE userID = ?"
+);
+$stmt->bind_param("i", $_SESSION['userID']);
+$stmt->execute();
+$userAchievements = $stmt->get_result();
+$totalAchievements = $userAchievements->num_rows;
+$stmt->close();
+
+$currentRank = $user['trustRank'];
+$rank = '';
+
+if ($totalAchievements <= 1) {
+    $rank = 'Untrusted';
+} else if ($totalAchievements >= 2 && $totalAchievements < 4) {
+    $rank = 'Slightly Credible';
+} else if ($totalAchievements >= 4 && $totalAchievements < 6) {
+    $rank = 'Mostly Reliable';
+} else if ($totalAchievements >= 6 && $totalAchievements < 7) {
+    $rank = 'Trusted';
+} else if ($totalAchievements >= 7) {
+    $rank = 'Fully Trusted';
+}
+
+if ($currentRank != "Fully Trusted") {
+    $stmt = $conn->prepare(
+        "UPDATE users
+        SET trustRank = ? 
+        WHERE userID = ?"
+    );
+    $stmt->bind_param("si", $rank, $_SESSION['userID']);
+    $stmt->execute();
+    $stmt->close();
+}
+
 // Handle logout
 if (isset($_GET['logout'])) {
     session_destroy();
@@ -102,7 +229,10 @@ if (isset($_GET['logout'])) {
     include '../components/createPostModal.php';
     include '../components/postCardProfile.php';
     include '../components/reportCards.php';
+    include '../components/editProfile.php';
+    RenderEditModal($user['trustRank'], $user['username'], $user['email']);
     RenderModal();
+
     ?>
 
     <div class='burgerMenu' id='burgerMenu'>
@@ -131,18 +261,31 @@ if (isset($_GET['logout'])) {
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                        <div class="imgContainer p-0">
-                            <img class="headerImg" src="../assets/placeholder images/1347582.jpeg">
-                        </div>
-                        <div class="profileIconContainer">
-                            <img class="profileIcon" src="../assets/placeholder images/1345122.jpeg">
-                        </div>
+                        <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible') { ?>
+                            <div class="imgContainer p-0">
+                                <img class="headerImg" src="../assets/placeholder images/image.png">
+                            </div>
+                        <?php } else { ?>
+                            <div class="imgContainer p-0">
+                                <img class="headerImg" src="<?php echo htmlspecialchars($user['bannerImage']) ?>">
+                            </div>
+                        <?php } ?>
+                        <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible') { ?>
+                            <div class="profileIconContainer">
+
+                            </div>
+                        <?php } else { ?>
+                            <div class="profileIconContainer">
+                                <img class="profileIcon" src="<?php echo htmlspecialchars($user['profileImage']) ?>">
+                            </div>
+                        <?php } ?>
+
                     </div>
                 </div>
                 <div class="row profileButtonsContainer">
                     <div class="d-flex flex-row justify-content-between px-5 mt-4 profileIcons">
                         <?php include '../components/burgerMenu.php' ?>
-                        <button type="button" class="editProfileButton">
+                        <button type="button" class="editProfileButton" data-bs-toggle="modal" data-bs-target="#editModal">
                             <i class="fa-solid fa-pen"></i>
                         </button>
                     </div>
