@@ -1,5 +1,6 @@
 <?php
 require_once '../backend/config.php';
+//same as posts page 
 $filteredPosts = [];
 $filtered = false;
 $selectedSort = '';
@@ -33,14 +34,12 @@ while ($post = $postResults->fetch_assoc()) {
 if (!empty($posts)) {
     $postIDs = implode(',', array_keys($posts));
 
-    // Select replies matching any of the fetched comment IDs
     $tagStmt = $conn->query(
         "SELECT t.tagID, t.postID 
          FROM taglinks t 
          WHERE postID IN ($postIDs)"
     );
 
-    // Group each reply into its parent comment's 'replies' array
     while ($tag = $tagStmt->fetch_assoc()) {
         $posts[$tag['postID']]['tags'][] = $tag;
     }
@@ -54,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['singleSelectPost']) 
                 $posts;
                 break;
             case 'newest':
-                //uasort lets me sort based on a custom function while still preserving the data in the existing array
                 uasort($posts, function ($a, $b) {
                     return strtotime($b['createdAt']) <=> strtotime($a['createdAt']);
                 });
@@ -87,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['singleSelectPost']) 
             }
         }
 
-        $filtered = true; // moved out here — this is a flat assignment on the real $filtered
+        $filtered = true;
 
         $filteredPosts = array_filter($posts, function ($post) use ($selectedTagsIDs) {
             $postTagIDs = array_column($post['tags'], 'tagID');
@@ -96,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['singleSelectPost']) 
     }
 }
 
-$selectedTagsIDs = $selectedTagsIDs ?? []; // make sure it's always defined
+$selectedTagsIDs = $selectedTagsIDs ?? []; 
 
 $selectedOptionValues = array_map(function ($id) {
     return "option" . $id;

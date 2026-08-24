@@ -1,8 +1,9 @@
 <?php
 require_once '../backend/config.php';
 $errorsFlags = [];
+//if the report was submitted 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selectedValuesFlag']) && isset($_POST['report'])) {
-    $flagReasonArray = json_decode($_POST['selectedValuesFlag'], false) ?? [];
+    $flagReasonArray = json_decode($_POST['selectedValuesFlag'], false) ?? []; //ghet the values from the JS hidden input. Json decode turns the string back into an array 
     $flagReasons = '';
     $body = $_POST['flagBody'] ?? '';
     $postID = $_POST['postID'] ?? '';
@@ -10,16 +11,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selectedValuesFlag'])
     if (!is_array($flagReasonArray) || empty($flagReasonArray)) {
         $errorsFlags[] = 'Please choose at least one reason.';
     } else {
-        // Sanitize each selected string
+        // make sure all of the selected reasons only have the reason and nothing else 
         $cleanReasons = array_map(function ($val) {
             return htmlspecialchars(trim($val), ENT_QUOTES, 'UTF-8');
         }, $flagReasonArray);
 
 
-        $flagReasonsStr = implode(', ', $cleanReasons);
+        $flagReasonsStr = implode(', ', $cleanReasons); //make it a string and not an array 
     }
 
-    if (empty($errorsFlags)) {
+    if (empty($errorsFlags)) { //if there are no errors upload the flag otherwise set the session variable to display the toast 
 
         $stmt = $conn->prepare(
             "INSERT INTO flags (flagReason, body, postID)

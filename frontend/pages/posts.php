@@ -1,14 +1,15 @@
 <?php
 require_once '../backend/config.php';
 $filteredPosts = [];
-$filtered = false;
+$filtered = false; //has been filtered already 
 $selectedSort = '';
 $tags = [];
+//get the tags from the tags table to populate the multi selects
 $tagResult = $conn->query("SELECT * FROM tags");
 while ($row = $tagResult->fetch_assoc()) {
     $tags[] = $row;
 }
-
+//get the posts that haven't been archived yet 
 $stmt = $conn->prepare(
     "SELECT p.postID, p.title, p.body, u.username, p.createdAt,
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
@@ -31,24 +32,26 @@ while ($post = $postResults->fetch_assoc()) {
 
 
 if (!empty($posts)) {
-    $postIDs = implode(',', array_keys($posts));
+    $postIDs = implode(',', array_keys($posts)); //make the array into a string divided by ,
 
-    // Select replies matching any of the fetched comment IDs
+    // Select tags based on the post ID
     $tagStmt = $conn->query(
         "SELECT t.tagID, t.postID 
          FROM taglinks t 
          WHERE postID IN ($postIDs)"
     );
 
-    // Group each reply into its parent comment's 'replies' array
+    // Group each tag into its parent post's 'tags' array
     while ($tag = $tagStmt->fetch_assoc()) {
         $posts[$tag['postID']]['tags'][] = $tag;
     }
 }
 
+//if the filters have been applied 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['singleSelectPost']) || isset($_POST['selectedPostFilter'])) && isset($_POST['filterSelectGO'])) {
     if (isset($_POST['singleSelectPost'])) {
         $selectedSort = $_POST['singleSelectPost'];
+        //get the value of the single select and sort the array
         switch ($selectedSort) {
             case 'none':
                 $posts;
@@ -77,31 +80,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['singleSelectPost']) 
         }
     }
     if (isset($_POST['selectedPostFilter'])) {
+        //if tags have been selected 
         $selectedTagsIDs = [];
         $selectedTags = [];
-        $selectedTags = json_decode($_POST['selectedPostFilter'], false) ?? [];
+        $selectedTags = json_decode($_POST['selectedPostFilter'], false) ?? []; //get the tags ids from the hidden input and get the integer values to then compare and filter the posts 
         foreach ($selectedTags as $tagValue) {
             $tagID = (int) filter_var($tagValue, FILTER_SANITIZE_NUMBER_INT);
             if ($tagID > 0) {
                 $selectedTagsIDs[] = $tagID;
             }
         }
+    
+        $filtered = true; // has been filtered 
 
-        $filtered = true; // moved out here — this is a flat assignment on the real $filtered
 
         $filteredPosts = array_filter($posts, function ($post) use ($selectedTagsIDs) {
-            $postTagIDs = array_column($post['tags'], 'tagID');
-            return empty(array_diff($selectedTagsIDs, $postTagIDs));
+            $postTagIDs = array_column($post['tags'], 'tagID'); //get the tags ids 
+            return empty(array_diff($selectedTagsIDs, $postTagIDs)); //if there is no difference return that value 
         });
     }
 }
 
-$selectedTagsIDs = $selectedTagsIDs ?? []; // make sure it's always defined
+$selectedTagsIDs = $selectedTagsIDs ?? []; // there are always selected tags even if it's empty 
 
+//set the values to the values I can assign in JS when the Multi select is instantiated 
 $selectedOptionValues = array_map(function ($id) {
     return "option" . $id;
 }, $selectedTagsIDs);
-
+//if it hasn't been filtered make the posts the displayed array 
 if (!$filtered) {
     $filteredPosts = $posts;
 }

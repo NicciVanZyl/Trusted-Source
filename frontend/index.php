@@ -1,7 +1,8 @@
 <?php
 require_once 'backend/config.php';
+
 $error = '';
-// If already logged in, go to dashboard
+// If already logged in, go to homepage
 if (isset($_SESSION['userID'])) {
     header("Location: pages/home.php");
     exit();
@@ -37,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
 
 $isErrors = false;
 
-// Check if form was submitted
+// Check if form was submitted and if it was signup
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signup'])) {
     $username = trim($_POST['signupUsername']);
     $email    = trim($_POST['signupEmail']);

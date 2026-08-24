@@ -1,11 +1,11 @@
-//close menu after tab is selected
 try {
+  //close menu after tab is selected
   document.querySelectorAll('#profileTabs .nav-link').forEach(link => {
     link.addEventListener('click', () => {
       document.getElementById('burgerMenu').classList.remove('show');
     });
   });
-
+//add click events for the buttons on the different profile tabs 
   var buttons = document.getElementsByClassName('burgerBtn');
   for (var i = 0; i < buttons.length; i++) {
     buttons[i].addEventListener('click', () => {
@@ -19,22 +19,22 @@ try {
 
 try {
   document.addEventListener('click', (event) => {
-    // Find if a reply or cancel button was clicked
+    // get what kind of button was clicked 
     const replyBtn = event.target.closest('.replyButton');
     const cancelBtn = event.target.closest('.commentCancel');
 
     if (replyBtn) {
-      // Find the comment card containing this specific button, then locate its replyBox
+      // get the comment that the button is a child of and then get its reply box if it has one 
       const commentCard = replyBtn.closest('.commentCard');
       const replyBox = commentCard ? commentCard.querySelector('.replyBox') : null;
 
-      if (replyBox) {
+      if (replyBox) { //show the reply box if it has one 
         replyBox.classList.toggle('replyHidden');
       }
     }
 
     if (cancelBtn) {
-      // Find the enclosing replyBox and hide it
+      // hide the reply box closest to the cancel button that was clicked 
       const replyBox = cancelBtn.closest('.replyBox');
       if (replyBox) {
         replyBox.classList.add('replyHidden');
@@ -47,7 +47,7 @@ try {
 }
 
 
-
+//toggle between login and signup 
 try {
   let loginBackgrounds = document.querySelectorAll(".loginContainer");
   let toggleSignup = document.getElementById('swapToSignup');
@@ -98,6 +98,7 @@ try {
   console.log("it broken");
 }
 
+//code for responsive navbar
 try {
   document.addEventListener('DOMContentLoaded', () => {
     const navToggle = document.getElementById('navToggle');
@@ -115,6 +116,7 @@ try {
   console.log("it broken");
 }
 
+//code for displaying files after they're uploaded 
 try {
 
   document.getElementById('filesToUpload').addEventListener('change', function (event) {
@@ -158,7 +160,9 @@ try {
 } catch {
 
 }
+
 try {
+  //clear the create modal and it's data when it's closed 
   function clearCreateModal() {
     let msCreatePost;
 
@@ -438,9 +442,9 @@ try {
     }
   }
 
-  // Initialize the multiselect
+  // Initialize the multiselects
   let multiselectInstances = [];
-  // Global instance references
+  // different multiselects 
   let msCreatePost = null;
   let msFlagPost = null;
   let msPostFilter = null;
@@ -450,18 +454,18 @@ try {
     try {
       const multiselectContainers = document.querySelectorAll('.multiselect-container');
 
-      // Instantiate all components
+      // Instantiate all multiselects 
       const multiselectInstances = Array.from(multiselectContainers).map(
         container => new MultiSelect(container)
       );
 
-
+      //get the containers that hold the multiselects 
       const msModalContainer = document.getElementById('modalMultiSelect');
       const msFlagContainer = document.getElementById('flagMultiSelect');
       const msPostsContainer = document.getElementById('postMS');
       const msArchiveContainer = document.getElementById('archiveMS');
 
-      // FIX 2: Check container or element property instead of parentElement
+      //find the correct multiselect based on the container 
       msCreatePost = multiselectInstances.find(ms => {
         return ms.container === msModalContainer || msModalContainer?.contains(ms.container);
       });
@@ -482,7 +486,7 @@ try {
         return ms.container === msArchiveContainer || msArchiveContainer?.contains(ms.container);
       });
 
-      // FIX 3: Attach submit listeners safely inside DOMContentLoaded
+      //add event listeners for when the forms that the multiselcts are attached to are submitted. When they're submitted set the hidden fields that are a part of the form's values to the values of the multiselects. This is for the php  
       const createForm = document.querySelector('#createModal form');
       if (createForm) {
         createForm.addEventListener('submit', () => {

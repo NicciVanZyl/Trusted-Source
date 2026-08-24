@@ -1,5 +1,6 @@
 <?php
 $errors = [];
+//post replies 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $commentBody = trim($_POST['commentReply'] ?? '');
     $likes = 0;

@@ -1,20 +1,21 @@
 <?php
 ob_start();
 require_once '../backend/config.php';
-
+//if the report was dismissed 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dismiss'])) {
     $flagID = $_POST['flagID'] ?? 0;
-
+    //delete the flag 
     $stmt = $conn->prepare("DELETE FROM flags WHERE flagID = ?");
     $stmt->bind_param('i', $flagID);
     $stmt->execute();
     $stmt->close();
     header("Location: " . ($_SERVER['REQUEST_URI'] ?? 'index.php'));
     exit;
-} else if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove'])) {
+} else if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove'])) { //otherwise if the post was removed 
     $flagID = $_POST['flagID'] ?? 0;
     $postID = $_POST['postID'] ?? 0;
 
+    //remove all of the posts child table entries 
     $stmt = $conn->prepare("DELETE FROM flags WHERE flagID = ?");
     $stmt->bind_param('i', $flagID);
     $stmt->execute();
@@ -62,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['dismiss'])) {
     $stmt->bind_param('i', $postID);
     $stmt->execute();
     $stmt->close();
-
+    //and then delete the post 
     $stmt = $conn->prepare("DELETE FROM posts WHERE postID = ?");
     $stmt->bind_param('i', $postID);
     $stmt->execute();

@@ -6,11 +6,11 @@ use Cloudinary\Configuration\Configuration;
 use Cloudinary\Api\Upload\UploadApi;
 use Dotenv\Dotenv;
 
-// Initialize Dotenv (Point to the directory containing your .env file)
+// Initialize Dotenv 
 $dotenv = Dotenv::createImmutable(dirname(__DIR__, 2));
 $dotenv->load();
 
-// Fetch credentials securely from environment variables
+// Fetch credentials securely
 Configuration::instance([
     'cloud' => [
         'cloud_name' => $_ENV['CLOUDINARY_CLOUD_NAME'],
@@ -23,14 +23,14 @@ Configuration::instance([
 ]);
 
 $errorsEdit = [];
-
+//if the edit was submitted 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
-    $userId = $_SESSION['userID'] ?? null;
+    $userId = $_SESSION['userID'] ?? null; //make sure the user is logged in 
 
     if (!$userId) {
         $errorsEdit[] = "Unauthorized access.";
     } else {
-        // Retrieve User Data to verify old password
+        // get the user's password to verify it before the other data is changed 
         $stmt = $conn->prepare("SELECT password FROM users WHERE userID = ?");
         $stmt->bind_param("i", $userId);
         $stmt->execute();
@@ -40,18 +40,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
         $oldPassword = $_POST['passwordOld'] ?? '';
 
         if (!$userEdit || !password_verify($oldPassword, $userEdit['password'])) {
-            $errorsEdit[] = "Invalid current password.";
+            $errorsEdit[] = "Invalid current password."; //if the password isn;t valid don't save the data 
         } else {
+            //otherwise get the data that's needed to make the changes to the database  
             $fields = [];
             $params = [];
             $types  = '';
 
-            // Handle Text Inputs
+            // get the inputs from the form 
             $username = trim($_POST['usernameEdit'] ?? '');
             $email    = trim($_POST['emailEdit'] ?? '');
             $bio      = trim($_POST['bioEdit'] ?? '');
             $newPass  = $_POST['passwordEdit'] ?? '';
 
+            //if there are inputs add the data needed for the update into the string and arrays 
             if ($username !== '') {
                 $fields[] = "username = ?";
                 $params[] = $username;
@@ -67,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                 $params[] = $bio;
                 $types .= "s";
             }
-
+            //validate the password and hash it
             if ($newPass !== '') {
                 if (strlen($newPass) >= 8) {
                     $fields[] = "password = ?";
@@ -78,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                 }
             }
 
-            // File Handling Function
+            // upload the image files if there are image files 
             $uploadImage = function ($fileKey) use (&$errorsEdit) {
                 if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
                     $allowedTypes = ["jpg", "jpeg", "png"];
@@ -102,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                 return null;
             };
 
-            // Process Image Uploads
+            // call the function to upload the image and get the url from cloadinary 
             if ($bannerUrl = $uploadImage('banner')) {
                 $fields[] = "bannerImage = ?";
                 $params[] = $bannerUrl;
@@ -114,9 +116,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                 $types .= "s";
             }
 
-            // Execute Query if no errorsEdit$errorsEdit found
+            // if there are no error run the SQL 
             if (empty($errorsEdit) && !empty($fields)) {
-                $sql = "UPDATE users SET " . implode(", ", $fields) . " WHERE userID = ?";
+                $sql = "UPDATE users SET " . implode(", ", $fields) . " WHERE userID = ?"; //implode makes the array a string seperated by a , because i set it to a ,
                 $params[] = $userId;
                 $types .= "i";
 
@@ -131,7 +133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
             }
         }
     }
-    $_SESSION["uplaodErrors"] = $errorsEdit;
+    $_SESSION["uplaodErrors"] = $errorsEdit; //set the errors for toast display 
 }
 ?>
 <!DOCTYPE html>

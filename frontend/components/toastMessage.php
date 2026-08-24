@@ -3,7 +3,7 @@ function renderSessionToast()
 {
     if (isset($_SESSION['uplaodErrors']) && !empty($_SESSION['uplaodErrors'])) {
         $errors = $_SESSION['uplaodErrors'];
-        unset($_SESSION['uplaodErrors']); 
+        unset($_SESSION['uplaodErrors']); //reset the session storage variable 
 ?>
         <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
             <div id="sessionErrorToast" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">

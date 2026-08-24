@@ -2,6 +2,7 @@
 require_once '../backend/config.php';
 require_once '../backend/functions.php';
 
+//get the posts and check what date they were posted on 
 $stmt = $conn->prepare(
     "SELECT p.postID, p.archived, DATEDIFF(NOW(), p.createdAt) AS daysDiff, 
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
@@ -16,14 +17,14 @@ $stmt->execute();
 $checkArchive = $stmt->get_result();
 $stmt->close();
 
-// Pull all eligible posts into an array first so we can find the top voted one
+// get all of the posts that can be archived and put them in an array 
 $candidates = [];
 while ($c = $checkArchive->fetch_assoc()) {
     $candidates[] = $c;
 }
 
 if (!empty($candidates)) {
-    // Find the post with the highest voteCount
+    // Find the post with the most amount of votes 
     $topPost = array_reduce($candidates, function ($carry, $item) {
         if ($carry === null || $item['voteCount'] > $carry['voteCount']) {
             return $item;
@@ -35,7 +36,7 @@ if (!empty($candidates)) {
 
     foreach ($candidates as $c) {
         if ($c['postID'] === $topPostID) {
-            continue; // skip archiving the top voted post
+            continue; //don;t archive the top rated post 
         }
 
         $setValue = true;
@@ -46,6 +47,7 @@ if (!empty($candidates)) {
     }
 }
 
+//get the post data now that older posts have been archived 
 $stmt = $conn->prepare(
     "SELECT p.postID, p.title, p.body, u.username,
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,

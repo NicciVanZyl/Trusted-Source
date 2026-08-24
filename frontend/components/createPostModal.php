@@ -2,7 +2,7 @@
 require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 require_once '../backend/config.php';
 
-$tags = [];
+$tags = []; //get the tags for display in the multiselect 
 $tagResult = $conn->query("SELECT * FROM tags");
 while ($row = $tagResult->fetch_assoc()) {
     $tags[] = $row;
@@ -12,11 +12,11 @@ use Cloudinary\Configuration\Configuration;
 use Cloudinary\Api\Upload\UploadApi;
 use Dotenv\Dotenv;
 
-// Initialize Dotenv (Point to the directory containing your .env file)
+// Initialize Dotenv
 $dotenv = Dotenv::createImmutable(dirname(__DIR__, 2));
 $dotenv->load();
 
-// Fetch credentials securely from environment variables
+// Fetch credentials securely
 Configuration::instance([
     'cloud' => [
         'cloud_name' => $_ENV['CLOUDINARY_CLOUD_NAME'],
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values']) &&
         $errors[] = 'Please choose at least one tag.';
     } else {
 
-        foreach ($selectedValues as $tagValue) {
+        foreach ($selectedValues as $tagValue) { //get the tag ids 
             $tagID = (int) filter_var($tagValue, FILTER_SANITIZE_NUMBER_INT);
             if ($tagID > 0) {
                 $selectedValuesIDs[] = $tagID;

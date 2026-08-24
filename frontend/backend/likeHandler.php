@@ -16,9 +16,7 @@ $id     = (int)($input['id'] ?? 0);
 $type   = trim($input['type'] ?? '');
 $action = trim($input['action'] ?? '');
 
-// REMOVED: print_r statements that were corrupting JSON output
-
-// 1. Validate all accepted types in one check
+//Validate tyopes that can be liked 
 $validTypes = ['vote', 'save', 'comment', 'subComment'];
 
 if ($id <= 0 || !in_array($type, $validTypes, true) || !in_array($action, ['like', 'unlike'], true)) {
@@ -30,7 +28,7 @@ if ($id <= 0 || !in_array($type, $validTypes, true) || !in_array($action, ['like
     exit;
 }
 
-// 2. Handle Post Actions (vote / save)
+// votes and saves have to posted and deleted 
 if (in_array($type, ['vote', 'save'], true)) {
     $table = ($type === 'vote') ? 'votedfor' : 'saves';
 
@@ -53,7 +51,7 @@ if (in_array($type, ['vote', 'save'], true)) {
     exit;
 }
 
-// 3. Handle Comment / Reply Actions
+// comments and replies have to be updated 
 if (in_array($type, ['comment', 'subComment'], true)) {
     $table      = ($type === 'comment') ? 'comments' : 'replies';
     $primaryKey = ($type === 'comment') ? 'commentID' : 'replyID';

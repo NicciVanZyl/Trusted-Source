@@ -2,13 +2,14 @@
 ob_start();
 require_once '../backend/config.php';
 require_once '../backend/functions.php';
-
+//get the id from the url
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) {
   header('Location: ../index.php');
   exit;
 }
-$imgDisplayString = '';
+$imgDisplayString = ''; //for image displays later
+//get the post data
 $stmt = $conn->prepare(
   "SELECT p.postID, p.title, p.body, u.username, p.archived,
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount
@@ -20,7 +21,7 @@ $stmt->bind_param("i", $id);
 $stmt->execute();
 $post = $stmt->get_result()->fetch_assoc();
 $stmt->close();
-
+//get the images and comments for the post 
 $stmt = $conn->prepare(
   "SELECT img.imageURL FROM postimages img WHERE postID = ?"
 );
@@ -43,15 +44,15 @@ $stmt->close();
 
 $comments = [];
 while ($comment = $commentsResult->fetch_assoc()) {
-  $comment['replies'] = [];
-  $comments[$comment['commentID']] = $comment;
+  $comment['replies'] = []; //add a key value of replies to the comments array and make the value of that key an array 
+  $comments[$comment['commentID']] = $comment; //set the key of the comments to the id of the comment
 }
 
 
 if (!empty($comments)) {
-  $commentIDs = implode(',', array_keys($comments));
+  $commentIDs = implode(',', array_keys($comments)); //make the ids a string 
 
-  // Select replies matching any of the fetched comment IDs
+  // Select replies based on the comment ids 
   $replyStmt = $conn->query(
     "SELECT r.replyID, r.commentID, r.body, u.username, r.likes 
          FROM replies r 
@@ -59,12 +60,13 @@ if (!empty($comments)) {
          WHERE commentID IN ($commentIDs)"
   );
 
-  // Group each reply into its parent comment's 'replies' array
+  // add the data to the arrays based on the comment id keys 
   while ($reply = $replyStmt->fetch_assoc()) {
     $comments[$reply['commentID']]['replies'][] = $reply;
   }
 }
 
+//if the user has voted for or saved the post make sure it gets displayed later 
 $voted = false;
 $saved = false;
 if (is_logged_in()) {
@@ -84,6 +86,7 @@ if (is_logged_in()) {
 }
 
 $errors = [];
+//when the user posts a comment valiudate the data and reload the page
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
   $commentBody = trim($_POST['commentBody'] ?? '');
   $likes = 0;
@@ -110,13 +113,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
     header("Location: " . $redirectUrl);
     exit();
   } else {
-    $_SESSION['uploadErrors'] = $errors;
+    $_SESSION['uploadErrors'] = $errors;//for toast message display when needed 
     $redirectUrl = $_SERVER['REQUEST_URI'] ?? $_SERVER['HTTP_REFERER'] ?? 'index.php';
     header("Location: " . $redirectUrl);
   }
 }
 
-$isArchived = $post['archived'];
+$isArchived = $post['archived']; //check if the post is archived to chnage the display 
 ?>
 
 <!DOCTYPE html>

@@ -15,6 +15,7 @@ $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();
 
+//get user achievements
 $stmt = $conn->prepare(
     "SELECT aa.recievedAT,  a.name, a.flavourText, a.image,aa.achievementID
     FROM aquiredachievements aa 
@@ -27,11 +28,11 @@ $userAchievements = $stmt->get_result();
 $userChecks = $userAchievements;
 $stmt->close();
 
-$recievedIDs = [];
+$recievedIDs = []; //check what has been received
 
 while ($u = $userChecks->fetch_assoc()) {
     $recievedIDs[] = $u['achievementID'];
-}
+} //add id's depending on what user already has
 
 $stmt = $conn->prepare(
     "SELECT p.postID, p.title, p.body, u.username,
@@ -44,10 +45,11 @@ $stmt = $conn->prepare(
 );
 $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
-$posts = $stmt->get_result();
+$posts = $stmt->get_result(); //get their posts and the amount
 $postAmount = $posts->num_rows;
 $stmt->close();
 
+//get user saves
 $stmt = $conn->prepare(
     "SELECT p.postID, p.title, p.body, u.username,
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
@@ -61,8 +63,9 @@ $stmt = $conn->prepare(
 $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
 $saves = $stmt->get_result();
-$stmt->close();
+$stmt->close(); 
 
+//if the user is an admin get the reports
 if (is_moderator()) {
     $stmt = $conn->prepare(
         "SELECT f.postID, f.body AS flagBody, f.flagReason, f.flagID, u.username, p.title, p.body, p.postID,
@@ -79,6 +82,7 @@ if (is_moderator()) {
     $stmt->close();
 }
 
+//get their total votes, saves and comments for achievements 
 $stmt = $conn->prepare(
     "SELECT COUNT(*) AS voteTotal FROM votedfor v WHERE v.userID = ?"
 );
@@ -106,6 +110,7 @@ $stmt->close();
 
 $date = date('Y-m-d H:i:s');
 
+//get user's achievements and assign them if they haven't been assigned yet 
 if ($postAmount >= 1 && $postAmount < 10) {
     $aID = 1;
     if (!in_array($aID, $recievedIDs, true)) {
@@ -172,6 +177,7 @@ $userAchievements = $stmt->get_result();
 $totalAchievements = $userAchievements->num_rows;
 $stmt->close();
 
+//set rank based on amount of achievements 
 $currentRank = $user['trustRank'];
 $rank = '';
 
@@ -196,13 +202,6 @@ if ($currentRank != "Fully Trusted") {
     $stmt->bind_param("si", $rank, $_SESSION['userID']);
     $stmt->execute();
     $stmt->close();
-}
-
-// Handle logout
-if (isset($_GET['logout'])) {
-    session_destroy();
-    header("Location: ../index.php");
-    exit();
 }
 ?>
 
