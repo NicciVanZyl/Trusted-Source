@@ -18,18 +18,29 @@ try {
 }
 
 try {
-  let openReplyButtons = document.querySelectorAll('.replyButton');
-  let commentBoxes = document.querySelectorAll('.replyBox');
-  let commentCancels = document.querySelectorAll('.commentCancel');
+  document.addEventListener('click', (event) => {
+    // Find if a reply or cancel button was clicked
+    const replyBtn = event.target.closest('.replyButton');
+    const cancelBtn = event.target.closest('.commentCancel');
 
-  for (let i = 0; i < openReplyButtons.length; i++) {
-    openReplyButtons[i].addEventListener('click', () => {
-      commentBoxes[i].classList.toggle('replyHidden');
-    })
-    commentCancels[i].addEventListener('click', () => {
-      commentBoxes[i].classList.add('replyHidden');
-    })
-  }
+    if (replyBtn) {
+      // Find the comment card containing this specific button, then locate its replyBox
+      const commentCard = replyBtn.closest('.commentCard');
+      const replyBox = commentCard ? commentCard.querySelector('.replyBox') : null;
+
+      if (replyBox) {
+        replyBox.classList.toggle('replyHidden');
+      }
+    }
+
+    if (cancelBtn) {
+      // Find the enclosing replyBox and hide it
+      const replyBox = cancelBtn.closest('.replyBox');
+      if (replyBox) {
+        replyBox.classList.add('replyHidden');
+      }
+    }
+  });
 } catch {
   console.log("no comments");
 
@@ -263,6 +274,19 @@ try {
 
     }
 
+    addOptionFilter(value, text) {
+      if (this.selectedValues.has(value)) return;
+
+      this.selectedValues.add(value);
+      this.createBadge(value, text);
+      this.updateCheckbox(value, true);
+      this.updateClearButton();
+      this.syncHiddenInput(); // Sync hidden input
+      this.searchInput.value = '';
+      this.filterOptions('');
+      this.searchInput.focus();
+    }
+
     removeOption(value) {
       if (!this.selectedValues.has(value)) return;
 
@@ -270,6 +294,16 @@ try {
       this.removeBadge(value);
       this.updateCheckbox(value, false);
       this.updateClearButton();
+    }
+
+    removeOptionFilter(value) {
+      if (!this.selectedValues.has(value)) return;
+
+      this.selectedValues.delete(value);
+      this.removeBadge(value);
+      this.updateCheckbox(value, false);
+      this.updateClearButton();
+      this.syncHiddenInput(); // Sync hidden input
     }
 
     createBadge(value, text) {
@@ -384,6 +418,24 @@ try {
         }
       });
     }
+    setSelectedValuesHidden(values) {
+      this.clearAll();
+      values.forEach(value => {
+        const option = this.dropdown.querySelector(`.multiselect-option[data-value="${value}"]`);
+        if (option) {
+          const text = option.querySelector('span').textContent;
+          this.addOption(value, text);
+        }
+      });
+      this.syncHiddenInput(); // Sync hidden input
+    }
+
+    syncHiddenInput() {
+      const hiddenInput = document.getElementById('selectedPostFilter');
+      if (hiddenInput) {
+        hiddenInput.value = this.getSelectedValues();
+      }
+    }
   }
 
   // Initialize the multiselect
@@ -391,6 +443,8 @@ try {
   // Global instance references
   let msCreatePost = null;
   let msFlagPost = null;
+  let msPostFilter = null;
+  let msArchiveFilter = null;
 
   document.addEventListener('DOMContentLoaded', function () {
     try {
@@ -401,9 +455,11 @@ try {
         container => new MultiSelect(container)
       );
 
-      // FIX 1: Remove the '#' character when calling getElementById
+
       const msModalContainer = document.getElementById('modalMultiSelect');
       const msFlagContainer = document.getElementById('flagMultiSelect');
+      const msPostsContainer = document.getElementById('postMS');
+      const msArchiveContainer = document.getElementById('archiveMS');
 
       // FIX 2: Check container or element property instead of parentElement
       msCreatePost = multiselectInstances.find(ms => {
@@ -414,6 +470,18 @@ try {
         return ms.container === msFlagContainer || msFlagContainer?.contains(ms.container);
       });
 
+      msPostFilter = multiselectInstances.find(ms => {
+        return ms.container === msPostsContainer || msPostsContainer?.contains(ms.container);
+      });
+
+      if (msPostFilter && window.persistedPostFilterValues && window.persistedPostFilterValues.length > 0) {
+        msPostFilter.setSelectedValues(window.persistedPostFilterValues);
+      }
+
+      msArchiveFilter = multiselectInstances.find(ms => {
+        return ms.container === msArchiveContainer || msArchiveContainer?.contains(ms.container);
+      });
+
       // FIX 3: Attach submit listeners safely inside DOMContentLoaded
       const createForm = document.querySelector('#createModal form');
       if (createForm) {
@@ -421,6 +489,26 @@ try {
           const hiddenInput = document.getElementById('selectedValuesInput');
           if (hiddenInput && msCreatePost) {
             hiddenInput.value = msCreatePost.getSelectedValues();
+          }
+        });
+      }
+
+      const postFilter = document.getElementById('postFilter');
+      if (postFilter) {
+        postFilter.addEventListener('submit', () => {
+          const hiddenInput = document.getElementById('selectedPostFilter');
+          if (hiddenInput && msPostFilter) {
+            hiddenInput.value = msPostFilter.getSelectedValues();
+          }
+        });
+      }
+
+      const archiveFilter = document.getElementById('archiveFilter');
+      if (archiveFilter) {
+        archiveFilter.addEventListener('submit', () => {
+          const hiddenInput = document.getElementById('selectedArchiveFilter');
+          if (hiddenInput && msArchiveContainer) {
+            hiddenInput.value = msPostFilter.getSelectedValues();
           }
         });
       }
@@ -495,3 +583,4 @@ try {
 } catch {
 
 }
+

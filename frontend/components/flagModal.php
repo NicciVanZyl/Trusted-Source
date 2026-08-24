@@ -36,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selectedValuesFlag'])
         $redirectUrl = $_SERVER['REQUEST_URI'] ?? $_SERVER['HTTP_REFERER'] ?? 'index.php';
         header("Location: " . $redirectUrl);
         exit;
+    }else {
+        $_SESSION["uplaodErrors"] = $errorsFlags;
     }
 }
 

@@ -22,25 +22,25 @@ Configuration::instance([
     ]
 ]);
 
-$errors = [];
+$errorsEdit = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
     $userId = $_SESSION['userID'] ?? null;
 
     if (!$userId) {
-        $errors[] = "Unauthorized access.";
+        $errorsEdit[] = "Unauthorized access.";
     } else {
         // Retrieve User Data to verify old password
         $stmt = $conn->prepare("SELECT password FROM users WHERE userID = ?");
         $stmt->bind_param("i", $userId);
         $stmt->execute();
-        $user = $stmt->get_result()->fetch_assoc();
+        $userEdit = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
         $oldPassword = $_POST['passwordOld'] ?? '';
 
-        if (!$user || !password_verify($oldPassword, $user['password'])) {
-            $errors[] = "Invalid current password.";
+        if (!$userEdit || !password_verify($oldPassword, $userEdit['password'])) {
+            $errorsEdit[] = "Invalid current password.";
         } else {
             $fields = [];
             $params = [];
@@ -74,12 +74,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                     $params[] = password_hash($newPass, PASSWORD_DEFAULT);
                     $types .= "s";
                 } else {
-                    $errors[] = "New password must be at least 8 characters.";
+                    $errorsEdit[] = "New password must be at least 8 characters.";
                 }
             }
 
             // File Handling Function
-            $uploadImage = function ($fileKey) use (&$errors) {
+            $uploadImage = function ($fileKey) use (&$errorsEdit) {
                 if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
                     $allowedTypes = ["jpg", "jpeg", "png"];
                     $fileName     = $_FILES[$fileKey]['name'];
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                     $ext          = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
                     if (!in_array($ext, $allowedTypes)) {
-                        $errors[] = "Invalid format for {$fileKey}. Only JPG, JPEG, and PNG allowed.";
+                        $errorsEdit[] = "Invalid format for {$fileKey}. Only JPG, JPEG, and PNG allowed.";
                         return null;
                     }
 
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                         $response  = $uploadApi->upload($fileTmpPath);
                         return $response['secure_url'];
                     } catch (Exception $e) {
-                        $errors[] = "Upload failed for {$fileKey}: " . $e->getMessage();
+                        $errorsEdit[] = "Upload failed for {$fileKey}: " . $e->getMessage();
                     }
                 }
                 return null;
@@ -114,8 +114,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                 $types .= "s";
             }
 
-            // Execute Query if no errors found
-            if (empty($errors) && !empty($fields)) {
+            // Execute Query if no errorsEdit$errorsEdit found
+            if (empty($errorsEdit) && !empty($fields)) {
                 $sql = "UPDATE users SET " . implode(", ", $fields) . " WHERE userID = ?";
                 $params[] = $userId;
                 $types .= "i";
@@ -125,11 +125,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                 $stmt->execute();
                 $stmt->close();
 
-                header("Location: " . $_SERVER['PHP_SELF']);
+                $redirectUrl = $_SERVER['REQUEST_URI'] ?? $_SERVER['HTTP_REFERER'] ?? 'index.php';
+                header("Location: " . $redirectUrl);
                 exit();
             }
         }
     }
+    $_SESSION["uplaodErrors"] = $errorsEdit;
 }
 ?>
 <!DOCTYPE html>
@@ -150,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
 
     <?php function RenderEditModal($trustRank, $username, $email)
     {
-        global $errors;
+        global $errorsEdit;
     ?>
         <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
@@ -163,9 +165,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                     <div class="modal-body">
                         <div class="d-flex flex-column align-items-center">
                             <h1 class="modal-title" id="exampleModalLabel">Edit your Profile</h1>
-                            <?php if (!empty($errors)): ?>
-                                <div class="alert alert-danger w-100 mt-2">
-                                    <?php foreach ($errors as $error): ?>
+                            <?php if (!empty($errorsEdit)): ?>
+                                <div class="w-100 mt-2">
+                                    <?php foreach ($errorsEdit as $error): ?>
                                         <p class="mb-0"><?= htmlspecialchars($error) ?></p>
                                     <?php endforeach; ?>
                                 </div>
@@ -180,10 +182,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                                 <input type="email" class="form-control" id="emailEdit" name="emailEdit" value="<?= htmlspecialchars($email) ?>">
                                 <label for="emailEdit" class="floatingLabel">Email</label>
                             </div>
-                            <h6>Reset Password</h6>
                             <div class="form-floating createInputs mb-3">
-                                <input required type="password" class="form-control" id="passwordOld" name="passwordOld">
-                                <label for="passwordOld" class="floatingLabel">Current Password (Required to save)</label>
+                                <h6 class="">Reset Password</h6>
+                            </div>
+                            <div class="form-floating createInputs mb-3">
+                                <input type="password" class="form-control" id="passwordOld" name="passwordOld">
+                                <label for="passwordOld" class="floatingLabel">Current Password (Required to Save Changes)</label>
                             </div>
                             <div class="form-floating createInputs mb-3">
                                 <input type="password" class="form-control" id="passwordEdit" name="passwordEdit">
@@ -191,6 +195,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                             </div>
 
                             <?php if (in_array($trustRank, ["Fully Trusted", "Trusted", "Mostly Reliable"])): ?>
+                                <div class="form-floating createInputs mb-3">
+                                    <h6 class="">Bio</h6>
+                                </div>
                                 <div class="mb-3 createInputs">
                                     <textarea class="form-control" id="bioEdit" name="bioEdit" rows="3" placeholder="What's on your mind..."></textarea>
                                 </div>
@@ -208,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
 
                             <div class="row d-flex justify-content-md-end justify-content-center">
                                 <div class="col-lg-3 col-6 pe-5 pb-3">
-                                    <button id="editSubmit" type="submit" name="edit" class="loginButton">Save Changes</button>
+                                    <button id="editSubmit" type="submit" name="edit" class="flagButton">Save Changes</button>
                                 </div>
                             </div>
                         </form>

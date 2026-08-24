@@ -44,8 +44,8 @@ $stmt = $conn->prepare(
 );
 $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
-$postAmount = $stmt->num_rows();
 $posts = $stmt->get_result();
+$postAmount = $posts->num_rows;
 $stmt->close();
 
 $stmt = $conn->prepare(
@@ -230,9 +230,10 @@ if (isset($_GET['logout'])) {
     include '../components/postCardProfile.php';
     include '../components/reportCards.php';
     include '../components/editProfile.php';
+    include '../components/toastMessage.php';
+    renderSessionToast();
     RenderEditModal($user['trustRank'], $user['username'], $user['email']);
     RenderModal();
-
     ?>
 
     <div class='burgerMenu' id='burgerMenu'>
@@ -253,6 +254,11 @@ if (isset($_GET['logout'])) {
                     <a class='nav-link' data-bs-toggle='tab' href='#adminDash'>Admin Dashboard</a>
                 </li>
             <?php } ?>
+        </ul>
+        <ul class='nav flex-column' style="list-style: none; margin-left:0">
+            <li class='nav-item'>
+                <a class='nav-link' href='../backend/logout.php'>Log Out</a>
+            </li>
         </ul>
     </div>
 
@@ -297,58 +303,67 @@ if (isset($_GET['logout'])) {
                             <h3> <?php echo htmlspecialchars($user['trustRank']) ?></h3>
                         </div>
                         <p>Bio</p>
-                        <p> <?= ($user['bio']) ? $user['bio'] : '' ?></p>
+                        <p> <?= ($user['bio']) ? $user['bio'] : 'Bio not unlocked yet' ?></p>
                     </div>
                 </div>
                 <div class="row achievementsContainer d-flex flex-column justify-content-center align-items-center mt-5">
                     <div class="col-md-10 mt-1  profileInfo">
                         <div class="mb-5 d-flex flex-column justify-content-center align-items-center">
                             <h2>Achievements</h2>
-                            <div class="container position-relative mt-5">
-                                <div class="slider d-flex align-items-center justify-content-start overflow-hidden position-relative">
-                                    <div class="slider-wrap d-flex align-items-center position-absolute">
-
-                                        <?php
-
-                                        while ($a = $userAchievements->fetch_assoc()):
-                                            $name = $a['name'];
-                                            $text = $a['flavourText'];
-                                            $date = $a['recievedAT'];
-                                            $image = $a['image'];
-
-                                        ?>
-
-                                            <div class="slide-card position-relative overflow-hidden shadow-sm mx-2">
-                                                <a class="text-decoration-none d-flex flex-column align-items-center">
-                                                    <div class="achievementImage ">
-                                                        <img src="<?php echo $image ?>" alt="slide" width="100%">
-                                                    </div>
-                                                    <div class="p-3 d-flex flex-column align-items-center">
-                                                        <p class="achievementTitle my-2 fs-5 fw-semibold"><?php echo $name ?></p>
-                                                        <p class="achievementBody"><?php echo $text ?></p>
-                                                        <p class="achievementDate mb-0 mt-3">Date acquired:<?php echo $date ?></p>
-                                                    </div>
-                                                </a>
-                                            </div>
-                                        <?php endwhile; ?>
+                            <?php
+                            if ($totalAchievements == 0) { ?>
+                                <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+                                    <div method="post" id="postFilter" class="d-flex flex-row align-items-center justify-content-start px-5 py-3 filterBody">
+                                        <h5>No Achievements Unlocked.</h5>
                                     </div>
                                 </div>
-                                <!-- Slider Arrows -->
-                                <!-- Left Arrow -->
-                                <a class="text-dark" id="previous-arrow">
-                                    <div
-                                        class="arrow d-flex align-items-center justify-content-center shadow-lg position-absolute bottom-50 start-0">
-                                        <i class="fa fa-angle-left" aria-hidden="true"></i>
+                            <?php } else { ?>
+                                <div class="container position-relative mt-5">
+                                    <div class="slider d-flex align-items-center justify-content-start overflow-hidden position-relative">
+                                        <div class="slider-wrap d-flex align-items-center position-absolute">
+
+                                            <?php
+                                            while ($a = $userAchievements->fetch_assoc()):
+                                                $name = $a['name'];
+                                                $text = $a['flavourText'];
+                                                $date = $a['recievedAT'];
+                                                $image = $a['image'];
+
+                                            ?>
+
+                                                <div class="slide-card position-relative overflow-hidden shadow-sm mx-2">
+                                                    <a class="text-decoration-none d-flex flex-column align-items-center">
+                                                        <div class="achievementImage ">
+                                                            <img src="<?php echo $image ?>" alt="slide" width="100%">
+                                                        </div>
+                                                        <div class="p-3 d-flex flex-column align-items-center">
+                                                            <p class="achievementTitle my-2 fs-5 fw-semibold"><?php echo $name ?></p>
+                                                            <p class="achievementBody"><?php echo $text ?></p>
+                                                            <p class="achievementDate mb-0 mt-3">Date acquired:<?php echo $date ?></p>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            <?php endwhile; ?>
+
+                                        </div>
                                     </div>
-                                </a>
-                                <!-- Right Arrow -->
-                                <a class="text-dark " id="next-arrow">
-                                    <div
-                                        class="arrow d-flex align-items-center justify-content-center shadow-lg position-absolute bottom-50 end-0">
-                                        <i class="fa fa-angle-right" aria-hidden="true"></i>
-                                    </div>
-                                </a>
-                            </div>
+                                    <!-- Slider Arrows -->
+                                    <!-- Left Arrow -->
+                                    <a class="text-dark" id="previous-arrow">
+                                        <div
+                                            class="arrow d-flex align-items-center justify-content-center shadow-lg position-absolute bottom-50 start-0">
+                                            <i class="fa fa-angle-left" aria-hidden="true"></i>
+                                        </div>
+                                    </a>
+                                    <!-- Right Arrow -->
+                                    <a class="text-dark " id="next-arrow">
+                                        <div
+                                            class="arrow d-flex align-items-center justify-content-center shadow-lg position-absolute bottom-50 end-0">
+                                            <i class="fa fa-angle-right" aria-hidden="true"></i>
+                                        </div>
+                                    </a>
+                                </div>
+                            <?php } ?>
                         </div>
                     </div>
                 </div>
@@ -373,19 +388,26 @@ if (isset($_GET['logout'])) {
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                         <?php
-
-                        while ($p = $posts->fetch_assoc()):
-                            $id = $p['postID'];
-                            $title = $p['title'];
-                            $body = $p['body'];
-                            $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
-                            $username = $p['username'];
-                            $voteCount = $p['voteCount'];
-                            $commentCount = $p['commentCount'];
-                            $saveCount = $p['saveCount'];
-                            renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
-                        ?>
-                        <?php endwhile; ?>
+                        if ($postAmount == 0) { ?>
+                            <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+                                <div method="post" id="postFilter" class="d-flex flex-row align-items-center justify-content-start px-5 py-3 filterBody">
+                                    <h3>No Posts Found</h3>
+                                </div>
+                            </div>
+                            <?php } else {
+                            while ($p = $posts->fetch_assoc()):
+                                $id = $p['postID'];
+                                $title = $p['title'];
+                                $body = $p['body'];
+                                $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                                $username = $p['username'];
+                                $voteCount = $p['voteCount'];
+                                $commentCount = $p['commentCount'];
+                                $saveCount = $p['saveCount'];
+                                renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
+                            ?>
+                        <?php endwhile;
+                        } ?>
                     </div>
                 </div>
             </div>
@@ -409,19 +431,26 @@ if (isset($_GET['logout'])) {
                 <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
                     <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                         <?php
-
-                        while ($p = $saves->fetch_assoc()):
-                            $id = $p['postID'];
-                            $title = $p['title'];
-                            $body = $p['body'];
-                            $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
-                            $username = $p['username'];
-                            $voteCount = $p['voteCount'];
-                            $commentCount = $p['commentCount'];
-                            $saveCount = $p['saveCount'];
-                            renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
-                        ?>
-                        <?php endwhile; ?>
+                        if ($saveAmount['saveTotal'] == 0) { ?>
+                            <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center mb-4">
+                                <div method="post" id="postFilter" class="d-flex flex-row align-items-center justify-content-start px-5 py-3 filterBody">
+                                    <h3>No Posts Found</h3>
+                                </div>
+                            </div>
+                            <?php } else {
+                            while ($p = $saves->fetch_assoc()):
+                                $id = $p['postID'];
+                                $title = $p['title'];
+                                $body = $p['body'];
+                                $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                                $username = $p['username'];
+                                $voteCount = $p['voteCount'];
+                                $commentCount = $p['commentCount'];
+                                $saveCount = $p['saveCount'];
+                                renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
+                            ?>
+                        <?php endwhile;
+                        } ?>
                     </div>
                 </div>
             </div>
@@ -447,22 +476,27 @@ if (isset($_GET['logout'])) {
                         <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                             <h2 class="homePageTitles mb-4">Reported Posts</h2>
                             <?php
-
-                            while ($r = $reports->fetch_assoc()):
-                                $id = $r['postID'];
-                                $flagID = $r['flagID'];
-                                $reasons = $r['flagReason'];
-                                $flagBody = $r['flagBody'];
-                                $title = $r['title'];
-                                $body = $r['body'];
-                                $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
-                                $username = $r['username'];
-                                $voteCount = $r['voteCount'];
-                                $commentCount = $r['commentCount'];
-                                $saveCount = $r['saveCount'];
-                                renderReportCards("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount, $reasons, $flagBody, $flagID);
-                            ?>
-                            <?php endwhile; ?>
+                            if ($reports->num_rows == 0) { ?>
+                                <div class="d-flex flex-row align-items-center justify-content-start px-5 py-3 filterBody">
+                                    <h3>No Reports.</h3>
+                                </div>
+                                <?php } else {
+                                while ($r = $reports->fetch_assoc()):
+                                    $id = $r['postID'];
+                                    $flagID = $r['flagID'];
+                                    $reasons = $r['flagReason'];
+                                    $flagBody = $r['flagBody'];
+                                    $title = $r['title'];
+                                    $body = $r['body'];
+                                    $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                                    $username = $r['username'];
+                                    $voteCount = $r['voteCount'];
+                                    $commentCount = $r['commentCount'];
+                                    $saveCount = $r['saveCount'];
+                                    renderReportCards("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount, $reasons, $flagBody, $flagID);
+                                ?>
+                            <?php endwhile;
+                            } ?>
                         </div>
                     </div>
                 </div>

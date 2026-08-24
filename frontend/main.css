@@ -1081,6 +1081,12 @@ hr {
   z-index: 0;
   text-decoration: none;
   text-align: center;
+
+}
+
+.filterButton {
+  width: fit-content !important;
+  padding: 1rem;
 }
 
 .flagButton:after {
@@ -1155,7 +1161,7 @@ hr {
   top: 2px;
 }
 
-.reportReason{
+.reportReason {
   max-width: 100%;
   height: fit-content;
   padding-bottom: 1rem;
@@ -1532,4 +1538,14 @@ input:-webkit-autofill:active {
   caret-color: rgb(255, 255, 255);
   transition: background-color 5000s ease-in-out 0s;
   /* stops the flash-to-white on autofill */
+}
+
+.toast {
+  background-color: #0b001b !important;
+  border: 2px solid #c1115a !important;
+  color: #fff;
+
+  strong {
+    color: #c1115a;
+  }
 }

@@ -1,3 +1,22 @@
+<?php
+require_once '../backend/config.php';
+require_once '../backend/functions.php';
+
+if (!isset($_SESSION['userID'])) {
+    $profile = '../assets/placeholder images/blankProfile.png';
+} else {
+    $stmt = $conn->prepare("SELECT profileImage FROM users WHERE userID = ?");
+    $stmt->bind_param("i", $_SESSION['userID']);
+    $stmt->execute();
+    $userNav = $stmt->get_result()->fetch_assoc();
+    $profile = $userNav['profileImage'];
+}
+
+if ($profile == null) {
+    $profile = '../assets/placeholder images/blankProfile.png';
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -37,7 +56,7 @@
                     <a data-bs-toggle="modal" data-bs-target="#createModal">Create a Post</a>
                 </li>
                 <li>
-                    <a href="profile.php" class="<?php echo ($current_page == 'profile.php') ? 'active' : ''; ?> navImg"><img class="profileImageNav" src="../assets/placeholder images/1345122.jpeg"></a>
+                    <a href="profile.php" class="<?php echo ($current_page == 'profile.php') ? 'active' : ''; ?> navImg"><img class="profileImageNav" src="<?php echo htmlspecialchars($profile) ?>"></a>
                 </li>
             </div>
 

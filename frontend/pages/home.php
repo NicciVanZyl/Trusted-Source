@@ -1,9 +1,94 @@
-<?php 
+<?php
+require_once '../backend/config.php';
+require_once '../backend/functions.php';
 
+$stmt = $conn->prepare(
+    "SELECT p.postID, p.archived, DATEDIFF(NOW(), p.createdAt) AS daysDiff, 
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM posts p 
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     WHERE DATEDIFF(NOW(), p.createdAt) >= 7 AND archived = false"
+);
 
+$stmt->execute();
+$checkArchive = $stmt->get_result();
+$stmt->close();
+
+// Pull all eligible posts into an array first so we can find the top voted one
+$candidates = [];
+while ($c = $checkArchive->fetch_assoc()) {
+    $candidates[] = $c;
+}
+
+if (!empty($candidates)) {
+    // Find the post with the highest voteCount
+    $topPost = array_reduce($candidates, function ($carry, $item) {
+        if ($carry === null || $item['voteCount'] > $carry['voteCount']) {
+            return $item;
+        }
+        return $carry;
+    });
+
+    $topPostID = $topPost['postID'];
+
+    foreach ($candidates as $c) {
+        if ($c['postID'] === $topPostID) {
+            continue; // skip archiving the top voted post
+        }
+
+        $setValue = true;
+        $stmt = $conn->prepare("UPDATE posts SET archived = ? WHERE postID = ?");
+        $stmt->bind_param('ii', $setValue, $c['postID']);
+        $stmt->execute();
+        $stmt->close();
+    }
+}
+
+$stmt = $conn->prepare(
+    "SELECT p.postID, p.title, p.body, u.username,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM posts p 
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     ORDER BY p.createdAt DESC"
+);
+
+$stmt->execute();
+$newest = $stmt->get_result();
+$stmt->close();
+
+$stmt = $conn->prepare(
+    "SELECT p.postID, p.title, p.body, u.username,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM posts p 
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     WHERE p.archived = false
+     ORDER BY p.createdAt ASC"
+);
+
+$stmt->execute();
+$archive = $stmt->get_result();
+$stmt->close();
+
+$stmt = $conn->prepare(
+    "SELECT p.postID, p.title, p.body, u.username,
+     (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount,
+     (SELECT COUNT(*) FROM comments c  WHERE c.postID  = p.postID) AS commentCount,
+     (SELECT COUNT(*) FROM saves s  WHERE s.postID  = p.postID) AS saveCount
+     FROM posts p 
+     INNER JOIN users   u  ON  p.userID  = u.userID
+     ORDER BY voteCount DESC"
+);
+
+$stmt->execute();
+$favourites = $stmt->get_result();
+$stmt->close();
 ?>
-
-
 
 <!DOCTYPE html>
 <html lang="en">
@@ -23,6 +108,9 @@
     <?php
     include '../components/navbar.php';
     include '../components/createPostModal.php';
+    require_once '../components/postCardProfile.php';
+    include '../components/toastMessage.php';
+    renderSessionToast();
     RenderModal();
     ?>
 
@@ -37,10 +125,9 @@
         <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
             <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                 <h2 class="homePageTitles mb-4">This Week's newest</h2>
-                <?php require_once '../components/postCardProfile.php';
-
-
-                while ($p = $saves->fetch_assoc()):
+                <?php
+                for ($i = 0; $i < 2; $i++) {
+                    $p = $newest->fetch_assoc();
                     $id = $p['postID'];
                     $title = $p['title'];
                     $body = $p['body'];
@@ -49,9 +136,8 @@
                     $voteCount = $p['voteCount'];
                     $commentCount = $p['commentCount'];
                     $saveCount = $p['saveCount'];
-                    renderPostCard("profilePost", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
-
-                endwhile; ?>
+                    renderPostCard("homeCards", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
+                } ?>
 
                 <a href="posts.php" class="loginButton mt-4">View More</a>
             </div>
@@ -59,18 +145,38 @@
         <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
             <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                 <h2 class="homePageTitles mb-4">About to be Archived</h2>
-                <?php require_once '../components/postCardProfile.php';
-
-                ?>
+                <?php
+                for ($i = 0; $i < 2; $i++) {
+                    $p = $archive->fetch_assoc();
+                    $id = $p['postID'];
+                    $title = $p['title'];
+                    $body = $p['body'];
+                    $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                    $username = $p['username'];
+                    $voteCount = $p['voteCount'];
+                    $commentCount = $p['commentCount'];
+                    $saveCount = $p['saveCount'];
+                    renderPostCard("homeCards", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
+                } ?>
                 <a href="posts.php" class="loginButton mt-4">View More</a>
             </div>
         </div>
         <div class="PostCardsContainer row d-flex flex-column align-items-center justify-content-center">
             <div class="col-md-8 d-flex flex-column align-items-center justify-content-center">
                 <h2 class="homePageTitles mb-4">Community Favourites</h2>
-                <?php require_once '../components/postCardProfile.php';
-
-                ?>
+                <?php
+                for ($i = 0; $i < 2; $i++) {
+                    $p = $favourites->fetch_assoc();
+                    $id = $p['postID'];
+                    $title = $p['title'];
+                    $body = $p['body'];
+                    $snippet = $short_string = mb_substr($body, 0, 40, "UTF-8");
+                    $username = $p['username'];
+                    $voteCount = $p['voteCount'];
+                    $commentCount = $p['commentCount'];
+                    $saveCount = $p['saveCount'];
+                    renderPostCard("homeCards", $id, $title, $snippet, $username, $voteCount, $saveCount, $commentCount);
+                } ?>
                 <a href="posts.php" class="loginButton mt-4">View More</a>
             </div>
         </div>

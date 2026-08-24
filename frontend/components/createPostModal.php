@@ -140,9 +140,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values']) &&
             $stmt->execute();
             $stmt->close();
         }
+        $redirectUrl = $_SERVER['REQUEST_URI'] ?? $_SERVER['HTTP_REFERER'] ?? 'index.php';
+        header("Location: " . $redirectUrl);
+        exit();
+    } else {
+        $_SESSION["uplaodErrors"] = $errors;
     }
-    header("Location: " . $_SERVER['PHP_SELF']);
-    exit();
 }
 
 ?>
@@ -163,7 +166,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['selected_values']) &&
 
 <body>
 
-    <?php function RenderModal()
+    <?php
+
+    function RenderModal()
     {
         global $tags, $errors;
     ?>

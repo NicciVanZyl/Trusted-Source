@@ -2,13 +2,13 @@
 require_once 'backend/config.php';
 $error = '';
 // If already logged in, go to dashboard
-// if (isset($_SESSION['userID'])) {
-//     header("Location: pages/home.php");
-//     exit();
-// }
+if (isset($_SESSION['userID'])) {
+    header("Location: pages/home.php");
+    exit();
+}
 
 // Handle login form
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['login'])) {
     $username = trim($_POST['LoginEmail']);
     $password = $_POST['LoginPassword'];
 
@@ -28,17 +28,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             header("Location: pages/home.php");
             exit();
         } else {
-            $error = "Invalid username or password";
+            $error = "Invalid email or password";
         }
     } else {
-        $error = "Invalid username or password";
+        $error = "Invalid email or password";
     }
 }
 
 $isErrors = false;
 
 // Check if form was submitted
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signup'])) {
     $username = trim($_POST['signupUsername']);
     $email    = trim($_POST['signupEmail']);
     $password = $_POST['signupPassword'];
@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <div class='box'>
         <div class="container-fluid loginBackground">
             <div class="row loginBackground p-2 d-flex justify-content-center align-items-center ">
-                <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column <?= ($isErrors || $error) ? '' : 'loginShow' ?>">
+                <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column <?= (!$isErrors) ? 'loginShow' : '' ?>">
                     <h1>Login</h1>
                     <form method="POST" action="" class="loginForm d-flex flex-column">
                         <div id="errorHelpBlock" class="form-text loginText" style="text-align: center;">
@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                             <input type="password" class="form-control " id="LoginPassword" name="LoginPassword" placeholder="password">
                             <label for="LoginPassword" class="floatingLabel">Password</label>
                         </div>
-                        <button type="submit" class="loginButton mt-5 mx-auto">Login</button>
+                        <button type="submit" name="login" class="loginButton mt-5 mx-auto">Login</button>
                         <div class="d-flex flex-row justify-content-center">
                             <p class="me-2">Don't have an account?</p>
                             <button id="swapToSignup" class="swapPage ms-2">Sign up</button>
@@ -174,7 +174,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                                 required>
                             <label for="signupConfirm" class="floatingLabel">Confirm your Password</label>
                         </div>
-                        <button type="submit" class="loginButton mt-4 mx-auto">Sign Up</button>
+                        <button type="submit" name="signup" class="loginButton mt-4 mx-auto">Sign Up</button>
                         <div class="d-flex flex-row justify-content-center">
                             <p class="me-2">Already have an account?</p>
                             <button id="swapToLogin" class="swapPage ms-2">Log in</button>

@@ -1,4 +1,5 @@
 <?php
+ob_start();
 require_once '../backend/config.php';
 require_once '../backend/functions.php';
 
@@ -9,7 +10,7 @@ if ($id <= 0) {
 }
 $imgDisplayString = '';
 $stmt = $conn->prepare(
-  "SELECT p.postID, p.title, p.body, u.username,
+  "SELECT p.postID, p.title, p.body, u.username, p.archived,
      (SELECT COUNT(*) FROM votedfor    v WHERE v.postID = p.postID) AS voteCount
      FROM posts p 
      INNER JOIN users   u  ON  p.userID  = u.userID
@@ -105,11 +106,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
     );
     $stmt->execute();
     $stmt->close();
-    header("Location: " . $_SERVER['PHP_SELF']);
+    $redirectUrl = $_SERVER['REQUEST_URI'] ?? $_SERVER['HTTP_REFERER'] ?? 'index.php';
+    header("Location: " . $redirectUrl);
     exit();
+  } else {
+    $_SESSION['uploadErrors'] = $errors;
+    $redirectUrl = $_SERVER['REQUEST_URI'] ?? $_SERVER['HTTP_REFERER'] ?? 'index.php';
+    header("Location: " . $redirectUrl);
   }
 }
 
+$isArchived = $post['archived'];
 ?>
 
 <!DOCTYPE html>
@@ -132,6 +139,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
   include '../components/createPostModal.php';
   include '../components/flagModal.php';
   include '../components/commentsContainer.php';
+  require_once '../components/toastMessage.php';
+  renderSessionToast();
   RenderModal();
   RenderFlagModal($id);
   ?>
@@ -189,14 +198,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
     <div class="row ms-3">
       <div class="col d-flex">
         <div class="d-flex flex-row align-items-center detailsLike">
-          <input id="postLike" type="checkbox" class="IconButtons IconButtonsLike" data-id="<?= htmlspecialchars($id) ?>" data-type="vote" <?= ($voted) ? 'checked' : '' ?>>
+          <input id="postLike" type="checkbox" class="IconButtons IconButtonsLike" data-id="<?= htmlspecialchars($id) ?>" data-type="vote" <?= ($voted) ? 'checked' : '' ?> <?= ($isArchived) ? 'disabled' : '' ?>>
           <p id="likeTotal"><?php echo htmlspecialchars($post['voteCount']) ?></p>
         </div>
         <div class="d-flex flex-row mx-1 align-items-center">
           <input id="postSave" type="checkbox" class="IconButtons IconButtonsSave" data-id="<?= htmlspecialchars($id) ?>" data-type="save" <?= ($saved) ? 'checked' : '' ?>>
         </div>
         <div class="d-flex flex-row mx-1 align-items-center">
-          <button type="button" data-bs-toggle="modal" data-bs-target="#flagModal" class="IconButtons IconButtonsFlag"></button>
+          <button type="button" data-bs-toggle="modal" data-bs-target="#flagModal" class="IconButtons IconButtonsFlag" <?= ($isArchived) ? 'disabled' : '' ?>></button>
         </div>
       </div>
     </div>
@@ -206,24 +215,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['postComment'])) {
         <h3 class="mb-4">Comments</h3>
 
         <div class="commentBox mb-4">
-          <p>Write a comment</p>
-          <form method="post" enctype="multipart/form-data" id="postComment">
-            <div class=" my-3 mt-4 createInputsComment">
-              <textarea required class="form-control createComment" name="commentBody" rows="3" placeholder="What's on your mind..."></textarea>
-              <div class="commentReplyButton mt-3 d-flex flex-row justify-content-end gap-4">
-                <button class="createCommentCancel" type="reset">Cancel</button>
-                <button class="createCommentPost" name="postComment" type="submit">Post</button>
+          <?php if ($isArchived) {
+            echo "<p>This post is archived. No comments can be added.</p>";
+          } else { ?>
+            <p>Write a comment</p>
+            <form method="post" enctype="multipart/form-data" id="postComment">
+              <div class=" my-3 mt-4 createInputsComment">
+                <textarea required class="form-control createComment" name="commentBody" rows="3" placeholder="What's on your mind..."></textarea>
+                <div class="commentReplyButton mt-3 d-flex flex-row justify-content-end gap-4">
+                  <button class="createCommentCancel" type="reset">Cancel</button>
+                  <button class="createCommentPost" name="postComment" type="submit">Post</button>
+                </div>
               </div>
-            </div>
-          </form>
+            </form>
+          <?php } ?>
         </div>
-
         <?php
 
         foreach ($comments as $comment) {
-          renderCommentCards("", $comment['username'], $comment['body'], $comment['likes'], count($comment['replies']), $comment['commentID']);
+          renderCommentCards("", $comment['username'], $comment['body'], $comment['likes'], count($comment['replies']), $comment['commentID'], $isArchived);
           foreach ($comment['replies'] as $reply) {
-            renderCommentCards("subComment", $reply['username'], $reply['body'], $reply['likes'], 0, $reply['replyID']);
+            renderCommentCards("subComment", $reply['username'], $reply['body'], $reply['likes'], 0, $reply['replyID'], $isArchived);
           }
         }
         ?>
