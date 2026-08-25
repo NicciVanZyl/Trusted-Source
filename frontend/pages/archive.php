@@ -131,7 +131,7 @@ if (!$filtered) {
         <div class="row profileImagesContainer">
             <div class="col-sm-12 d-flex flex-column align-items-center p-0">
                 <div class="imgContainer p-0">
-                    <h1 class="centeredHeaderText">This Week's Posts</h1>
+                    <h1 class="centeredHeaderText">The Archive</h1>
                 </div>
             </div>
         </div>

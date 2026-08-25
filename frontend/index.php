@@ -113,8 +113,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signup'])) {
 <body class="loginPage">
     <div class='box'>
         <div class="container-fluid loginBackground">
-            <div class="row loginBackground p-2 d-flex justify-content-center align-items-center ">
+            <div class="row loginBackground d-flex justify-content-center align-items-center ">
                 <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column <?= (!$isErrors) ? 'loginShow' : '' ?>">
+                    <h1 class="logoText">Trusted Source</h1>
                     <h1>Login</h1>
                     <form method="POST" action="" class="loginForm d-flex flex-column">
                         <div id="errorHelpBlock" class="form-text loginText" style="text-align: center;">
@@ -138,6 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['signup'])) {
                     </form>
                 </div>
                 <div class="loginContainer col-lg-5 d-flex justify-content-center align-items-center flex-column <?= $isErrors ? 'loginShow' : '' ?>">
+                    <h1 class="logoText">Trusted Source</h1>
                     <h1>Sign up</h1>
                     <form method="POST" action="" enctype="multipart/form-data" class="loginForm d-flex flex-column">
                         <div id="errorHelpBlock" class="form-text loginText" style="text-align: center;">

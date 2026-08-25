@@ -2,6 +2,38 @@
   font-family: "Poppins", sans-serif;
   font-weight: 400;
   color: #fff;
+
+}
+
+* {
+  scrollbar-color: #c1115a #0b001b;
+
+  ::-webkit-scrollbar:hover {
+    scrollbar-color: #53ebe4 #0b001b;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0b001b;
+    border-radius: 5px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c1115a;
+    border-radius: 5px;
+    border: 2px solid #c1115a;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #53ebe4;
+  }
+}
+
+
+.logoText {
+  -webkit-text-stroke: 1.5px #c1115a;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
+  font-size: 2rem;
 }
 
 .swapPage {
@@ -28,6 +60,8 @@
 
 .loginContainer {
   display: none !important;
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
 }
 
 .loginShow {
@@ -1548,4 +1582,9 @@ input:-webkit-autofill:active {
   strong {
     color: #c1115a;
   }
+}
+
+.modal-content {
+  border: 2px solid #c1115a !important;
+
 }
