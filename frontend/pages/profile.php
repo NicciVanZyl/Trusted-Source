@@ -63,7 +63,7 @@ $stmt = $conn->prepare(
 $stmt->bind_param("i", $_SESSION['userID']);
 $stmt->execute();
 $saves = $stmt->get_result();
-$stmt->close(); 
+$stmt->close();
 
 //if the user is an admin get the reports
 if (is_moderator()) {
@@ -266,7 +266,7 @@ if ($currentRank != "Fully Trusted") {
             <div class="container-fluid profileContainer">
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
-                        <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible') { ?>
+                        <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible' || $user['bannerImage'] == null) { ?>
                             <div class="imgContainer p-0">
                                 <img class="headerImg" src="../assets/placeholder images/image.png">
                             </div>
@@ -275,7 +275,7 @@ if ($currentRank != "Fully Trusted") {
                                 <img class="headerImg" src="<?php echo htmlspecialchars($user['bannerImage']) ?>">
                             </div>
                         <?php } ?>
-                        <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible') { ?>
+                        <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible' || $user['profileImage'] == null) { ?>
                             <div class="profileIconContainer">
 
                             </div>

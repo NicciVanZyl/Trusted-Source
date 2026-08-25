@@ -212,7 +212,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST["edit"])) {
                                     <input class="form-control" type="file" name="profile" id="profile">
                                 </div>
                             <?php else: ?>
-                                <p class="text-muted">You need a higher trust rank for further customization.</p>
+                                <div class="createInputs">
+                                    <p class="">You need a higher trust rank for further customization.</p>
+                                </div>
                             <?php endif; ?>
 
                             <div class="row d-flex justify-content-md-end justify-content-center">
