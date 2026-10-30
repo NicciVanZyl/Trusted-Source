@@ -218,7 +218,8 @@ if ($currentRank != "Fully Trusted") {
     <link href="https://fonts.googleapis.com/css2?family=Geom:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <script src="https://kit.fontawesome.com/ff10207f5c.js" crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="../main.css">
+    <link rel="stylesheet" href="/Trusted-Source/frontend/main.css">
+
 </head>
 
 <body class="pageBG">
@@ -267,8 +268,19 @@ if ($currentRank != "Fully Trusted") {
                 <div class="row profileImagesContainer">
                     <div class="col-sm-12 d-flex flex-column align-items-center p-0">
                         <?php if ($user['trustRank'] == 'Untrusted' || $user['trustRank'] == 'Slightly Credible' || $user['bannerImage'] == null) { ?>
-                            <div class="imgContainer p-0">
-                                <img class="headerImg" src="../assets/placeholder images/image.png">
+                            <div class="imgContainer bannerWaves p-0">
+                                <svg class="bannerWaveSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+                                    <defs>
+                                        <path id="bannerWavePath" d="M-352 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18 58-18 88-18 58 18 88 18 58-18 88-18 58 18 88 18v44h-704z" />
+                                    </defs>
+
+                                    <g class="bgParallax">
+                                        <use href="#bannerWavePath" x="0" y="0" fill="rgba(59, 202, 188, 0.7)" />
+                                        <use href="#bannerWavePath" x="0" y="3" fill="rgba(209, 55, 91, 0.49)" />
+                                        <use href="#bannerWavePath" x="0" y="5" fill="rgba(224, 48, 89, 0.86)" />
+                                        <use href="#bannerWavePath" x="0" y="7" fill="rgba(64, 224, 208, 0.57)" />
+                                    </g>
+                                </svg>
                             </div>
                         <?php } else { ?>
                             <div class="imgContainer p-0">
@@ -301,8 +313,8 @@ if ($currentRank != "Fully Trusted") {
                             <h2> <?php echo htmlspecialchars($user['username']) ?></h2>
                             <h3> <?php echo htmlspecialchars($user['trustRank']) ?></h3>
                         </div>
-                        <p>Bio</p>
-                        <p> <?= ($user['bio']) ? $user['bio'] : 'Bio not unlocked yet' ?></p>
+                        <p class="bioTitle">Bio</p>
+                        <p class="bioText"> <?= ($user['bio']) ? $user['bio'] : 'Bio not unlocked yet' ?></p>
                     </div>
                 </div>
                 <div class="row achievementsContainer d-flex flex-column justify-content-center align-items-center mt-5">
@@ -502,14 +514,18 @@ if ($currentRank != "Fully Trusted") {
             </div>
         <?php } ?>
     </div>
-    <div class="box">
-        <div class="wave"></div>
-        <div class="wave -two"></div>
-        <div class="wave -three"></div>
-        <div class="wave -four"></div>
-        <div class="wave -five"></div>
-        <div class="wave -six"></div>
-        <div class="wave -seven"></div>
+    <div class="bgWaves" aria-hidden="true">
+        <svg class="bgWaveSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs>
+                <path id="bgWavePath" d="M-352 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18 58-18 88-18 58 18 88 18 58-18 88-18 58 18 88 18v44h-704z" />
+            </defs>
+            <g class="bgParallax">
+                <use href="#bgWavePath" x="0" y="0" fill="rgba(59, 202, 188, 0.7)" />
+                <use href="#bgWavePath" x="0" y="3" fill="rgba(209, 55, 91, 0.49)" />
+                <use href="#bgWavePath" x="0" y="5" fill="rgba(224, 48, 89, 0.86)" />
+                <use href="#bgWavePath" x="0" y="7" fill="rgba(64, 224, 208, 0.57)" />
+            </g>
+        </svg>
     </div>
 
     <script src="../js/jquery-3.7.1.min.js"></script>

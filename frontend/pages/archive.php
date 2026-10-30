@@ -94,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && (isset($_POST['singleSelectPost']) 
     }
 }
 
-$selectedTagsIDs = $selectedTagsIDs ?? []; 
+$selectedTagsIDs = $selectedTagsIDs ?? [];
 
 $selectedOptionValues = array_map(function ($id) {
     return "option" . $id;
@@ -123,7 +123,7 @@ if (!$filtered) {
     <?php
     include '../components/navbar.php';
     include '../components/createPostModal.php';
-        include '../components/toastMessage.php';
+    include '../components/toastMessage.php';
     renderSessionToast();
     RenderModal();
     ?>
@@ -215,14 +215,18 @@ if (!$filtered) {
             </div>
         </div>
     </div>
-    <div class="box">
-        <div class="wave"></div>
-        <div class="wave -two"></div>
-        <div class="wave -three"></div>
-        <div class="wave -four"></div>
-        <div class="wave -five"></div>
-        <div class="wave -six"></div>
-        <div class="wave -seven"></div>
+    <div class="bgWaves" aria-hidden="true">
+        <svg class="bgWaveSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none">
+            <defs>
+                <path id="bgWavePath" d="M-352 44c30 0 58-18 88-18s58 18 88 18 58-18 88-18 58 18 88 18 58-18 88-18 58 18 88 18 58-18 88-18 58 18 88 18v44h-704z" />
+            </defs>
+            <g class="bgParallax">
+                <use href="#bgWavePath" x="0" y="0" fill="rgba(224, 48, 89, 0.86)" />
+                <use href="#bgWavePath" x="0" y="3" fill="rgba(59, 202, 188, 0.7)" />
+                <use href="#bgWavePath" x="0" y="5" fill="rgba(59, 202, 188, 0.3)" />
+                <use href="#bgWavePath" x="0" y="7" fill="rgba(209, 55, 91, 0.49)" />
+            </g>
+        </svg>
     </div>
 
     <script src="../js/jquery-3.7.1.min.js"></script>

@@ -2,7 +2,6 @@
   font-family: "Poppins", sans-serif;
   font-weight: 400;
   color: #fff;
-
 }
 
 * {
@@ -27,7 +26,6 @@
     background: #53ebe4;
   }
 }
-
 
 .logoText {
   -webkit-text-stroke: 1.5px #c1115a;
@@ -55,7 +53,6 @@
   overflow-y: hidden;
   height: 100vh;
   width: 100vw;
-
 }
 
 .loginContainer {
@@ -71,8 +68,12 @@
 .pageBG {
   margin: 0;
   padding: 0;
-  background: #09173C;
-  background: linear-gradient(180deg, rgba(9, 23, 60, 1) 0%, rgba(9, 0, 25, 1) 100%);
+  background: #09173c;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 23, 60, 1) 0%,
+    rgba(9, 0, 25, 1) 100%
+  );
   min-height: 100vh;
 }
 
@@ -97,8 +98,12 @@
 }
 
 #profileTab {
-  background: #09173C;
-  background: linear-gradient(180deg, rgba(9, 23, 60, 1) 0%, rgba(9, 0, 25, 1) 100%);
+  background: #09173c;
+  background: linear-gradient(
+    180deg,
+    rgba(9, 23, 60, 1) 0%,
+    rgba(9, 0, 25, 1) 100%
+  );
 }
 
 .overlay {
@@ -169,7 +174,7 @@
 .loginContainer {
   z-index: 2;
   position: relative;
-  background-color: #09173C;
+  background-color: #09173c;
   color: #fff;
   padding: 5rem 1rem;
   border-radius: 0.5rem;
@@ -189,7 +194,6 @@
   z-index: 0;
   text-decoration: none;
   text-align: center;
-  box-shadow: 0px 2px 25px 15px rgba(11, 0, 27, 1.00);
 }
 
 .loginButton:after {
@@ -220,13 +224,11 @@
   top: 2px;
 }
 
-
 .loginText {
   margin-top: 1rem;
   margin-bottom: 3rem;
   color: #d8d8d8;
 }
-
 
 h1 {
   color: #fff !important;
@@ -243,21 +245,36 @@ h1 {
 }
 
 .form-control {
-  background-color: transparent !important;
+  background: #5353eb !important;
+  background: radial-gradient(
+    circle,
+    rgb(7, 7, 87) 0%,
+    rgba(11, 0, 27, 1) 100%
+  ) !important;
   border: 2px solid #53ebe4 !important;
   border-radius: 0.5rem !important;
   color: #fff !important;
 }
 
 .form-control:active {
-  background-color: transparent !important;
+  background: #5353eb !important;
+  background: radial-gradient(
+    circle,
+    rgb(17, 17, 141) 0%,
+    rgba(11, 0, 27, 1) 100%
+  ) !important;
   border: 2px solid #c1115a !important;
   outline: none !important;
   color: #fff;
 }
 
 .form-control:focus {
-  background-color: transparent !important;
+  background: #5353eb !important;
+  background: radial-gradient(
+    circle,
+    rgb(17, 17, 141) 0%,
+    rgba(11, 0, 27, 1) 100%
+  ) !important;
   border: 2px solid #c1115a !important;
   outline: none !important;
   color: #fff !important;
@@ -323,7 +340,7 @@ h1 {
   }
 
   .wave.-three {
-    background-color: #D92ACD;
+    background-color: #d92acd;
   }
 
   .wave.-four {
@@ -337,7 +354,7 @@ h1 {
   height: 130%;
   margin-left: -75%;
   background: #e13a6a;
-  opacity: .85;
+  opacity: 0.85;
   animation: drift 22500ms infinite ease-in-out alternate reverse;
 }
 
@@ -347,7 +364,7 @@ h1 {
   height: 120%;
   margin-left: -70%;
   background-color: #c1115a;
-  opacity: .8;
+  opacity: 0.8;
   animation: drift 37500ms infinite ease-in-out alternate;
 }
 
@@ -357,9 +374,8 @@ h1 {
   height: 110%;
   margin-left: -65%;
   background-color: #e46a87;
-  opacity: .75;
+  opacity: 0.75;
   animation: drift 27500ms infinite ease-in-out alternate reverse;
-
 }
 
 .wave.-five {
@@ -368,7 +384,7 @@ h1 {
   height: 100%;
   margin-left: -60%;
   background-color: #084f64;
-  opacity: .7;
+  opacity: 0.7;
   animation: drift 32500ms infinite ease-in-out alternate;
 }
 
@@ -378,12 +394,12 @@ h1 {
   height: 90%;
   margin-left: -55%;
   background: #0f9595;
-  opacity: .9;
+  opacity: 0.9;
   animation: drift 20000ms infinite ease-in-out alternate reverse;
 }
 
 .box:after {
-  content: '';
+  content: "";
   display: block;
   left: 0;
   top: 0;
@@ -409,7 +425,9 @@ h1 {
 
 .editProfileButton {
   border: 2px solid #c1115a;
-  transition: border 0.2s ease, transform 0.2s ease;
+  transition:
+    border 0.2s ease,
+    transform 0.2s ease;
 }
 
 .editProfileButton:hover {
@@ -434,7 +452,7 @@ h1 {
   display: none;
   position: absolute;
   left: 0;
-  background: #09173C;
+  background: #09173c;
   border: 1px solid #c1115a;
   border-radius: 0.5rem;
   padding: 0.5rem 0;
@@ -464,13 +482,14 @@ h1 {
     color: #53ebe4;
     margin: 0 1rem;
   }
-
 }
 
 .burgerBtn {
   anchor-name: --my-anchor-btn;
   border: 2px solid #c1115a;
-  transition: border 0.2s ease, transform 0.2s ease;
+  transition:
+    border 0.2s ease,
+    transform 0.2s ease;
 }
 
 .burgerBtn:active {
@@ -480,7 +499,6 @@ h1 {
   i {
     color: #53ebe4;
   }
-
 }
 
 .burgerBtn:hover {
@@ -531,7 +549,6 @@ h1 {
     width: 100%;
     object-fit: contain;
   }
-
 }
 
 /* slider-arrows */
@@ -586,7 +603,9 @@ h1 {
   bottom: 0;
   right: 0;
   margin: 3rem;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   z-index: 1000;
   width: 3.5rem;
   height: 3.5rem;
@@ -597,7 +616,6 @@ h1 {
   i {
     color: #0b001b;
     transition: all 0.3s ease-in-out 0s;
-    ;
   }
 }
 
@@ -623,7 +641,6 @@ h1 {
   border: 2px solid #0f9595;
   background-color: #53ebe4;
   transform: scale(0.95);
-
 }
 
 .postCard {
@@ -733,12 +750,11 @@ h1 {
     font-weight: 500;
     transform: scale(0.95);
   }
-
 }
 
 h3 {
   color: #fff !important;
-  font-family: 'Geom', sans-serif;
+  font-family: "Geom", sans-serif;
 }
 
 .commentCard {
@@ -768,7 +784,6 @@ h3 {
     color: #53ebe4;
 
     i {
-
       color: #53ebe4;
     }
   }
@@ -821,7 +836,7 @@ h3 {
 }
 
 .postDetailsPoster {
-  font-family: 'Geom', sans-serif;
+  font-family: "Geom", sans-serif;
   color: #53ebe4;
 }
 
@@ -836,7 +851,6 @@ h3 {
   box-shadow: none;
   border: none !important;
   padding: 1%;
-
 }
 
 .commentLike {
@@ -940,12 +954,12 @@ h3 {
 
 .homeCards:hover {
   transform: scale(1.005);
-  border: 2px solid #D92ACD;
+  border: 2px solid #d92acd;
 }
 
 .homeCards:active {
   transform: scale(0.95);
-  border: 2px solid #D92ACD;
+  border: 2px solid #d92acd;
 }
 
 .profilePost {
@@ -954,7 +968,6 @@ h3 {
 }
 
 .profilePost:hover {
-
   transform: scale(1.005);
   border: 2px solid #53ebe4;
 }
@@ -966,7 +979,7 @@ h3 {
 
 .homePageTitles {
   font-size: 2rem;
-  font-family: 'Geom', sans-serif;
+  font-family: "Geom", sans-serif;
   font-weight: 600;
   color: #fff;
   text-shadow: 0 0 3px #0b001b;
@@ -977,7 +990,7 @@ h3 {
 }
 
 .filterBody {
-  background-color: #09173C;
+  background-color: #09173c;
   width: 100%;
   height: 100%;
   border-radius: 0.5rem;
@@ -1043,7 +1056,6 @@ hr {
   background-color: #c1115a;
   -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><path d='M241 87.1l15 20.7 15-20.7C296 52.5 336.2 32 378.9 32 452.4 32 512 91.6 512 165.1l0 2.6c0 112.2-139.9 242.5-212.9 298.2-12.4 9.4-27.6 14.1-43.1 14.1s-30.8-4.6-43.1-14.1C139.9 410.2 0 279.9 0 167.7l0-2.6C0 91.6 59.6 32 133.1 32 175.8 32 216 52.5 241 87.1z'/></svg>");
 }
-
 
 .IconButtonsSave::before {
   content: "";
@@ -1115,7 +1127,6 @@ hr {
   z-index: 0;
   text-decoration: none;
   text-align: center;
-
 }
 
 .filterButton {
@@ -1212,7 +1223,7 @@ hr {
   display: flex;
   justify-content: flex-start !important;
   align-items: center;
-  background-color: #09173C;
+  background-color: #09173c;
   padding: 1rem 2rem;
   color: #fff;
   font-family: sans-serif;
@@ -1241,9 +1252,7 @@ hr {
   text-decoration: none;
   font-size: 1rem;
   transition: all 0.3s ease;
-
 }
-
 
 .nav-links a:hover {
   color: #fff;
@@ -1304,7 +1313,7 @@ hr {
     position: absolute;
     top: 52px;
     left: 0;
-    background-color: #09173C;
+    background-color: #09173c;
     padding: 1rem 0;
   }
 
@@ -1320,7 +1329,6 @@ hr {
 
 .modal-content {
   background-color: #0b001b !important;
-
 }
 
 .modal-dialog {
@@ -1368,7 +1376,6 @@ hr {
   label:active {
     color: #c1115a;
   }
-
 }
 
 /*code gotten from xstats on codepen and adapted*/
@@ -1446,7 +1453,6 @@ hr {
 }
 
 .multiselect-search::placeholder {
-
   color: #d8d8d8;
 }
 
@@ -1503,12 +1509,11 @@ hr {
 }
 
 .multiselect-option:hover {
-  background-color: #09173C;
+  background-color: #09173c;
 }
 
 .multiselect-option input[type="checkbox"] {
   pointer-events: none;
-
 }
 
 input[type="checkbox"] {
@@ -1540,7 +1545,6 @@ input[type="checkbox"] {
 }
 
 #CreateBody::placeholder {
-
   color: #d8d8d8;
 }
 
@@ -1586,5 +1590,168 @@ input:-webkit-autofill:active {
 
 .modal-content {
   border: 2px solid #c1115a !important;
+}
 
+.pinkButtons {
+  margin: 0rem 4rem;
+  margin-bottom: 1rem;
+  border-radius: 0.5rem;
+  padding: 1rem 2rem;
+  position: relative;
+  overflow: hidden;
+  width: 40%;
+  color: #fff;
+  background-color: #c1115a;
+  border: none;
+  z-index: 0;
+  text-decoration: none;
+  text-align: center;
+  box-shadow: 0px 2px 25px 15px rgba(11, 0, 27, 1);
+}
+
+.pinkButtons:after {
+  position: absolute;
+  content: "";
+  width: 0;
+  height: 100%;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  border-radius: 0.5rem;
+  background-color: #e13a6a;
+  transition: all 0.3s ease;
+}
+
+.pinkButtons:hover {
+  color: #fff;
+  font-weight: 800;
+  border-color: none;
+}
+
+.pinkButtons:hover:after {
+  left: 0;
+  width: 100%;
+}
+
+.pinkButtons:active {
+  top: 2px;
+}
+.imgContainer.bannerWaves {
+  position: relative;
+  overflow: hidden;
+}
+
+.bannerWaveSvg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  transform: scaleY(-1); /* flips the waves so they hang from the top */
+  pointer-events: none;
+}
+
+.bannerParallax > use {
+  animation: bannerWaveMove 30s linear infinite;
+}
+.bannerParallax > use:nth-child(1) {
+  animation-duration: 18s;
+}
+.bannerParallax > use:nth-child(2) {
+  animation-duration: 26s;
+}
+.bannerParallax > use:nth-child(3) {
+  animation-duration: 34s;
+}
+.bannerParallax > use:nth-child(4) {
+  animation-duration: 45s;
+}
+
+@keyframes bannerWaveMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(176px);
+  }
+}
+
+.bgWaves {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 60vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bgWaveSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.bgParallax > use {
+  animation: bgWaveMove 30s linear infinite;
+}
+.bgParallax > use:nth-child(1) {
+  animation-duration: 18s;
+}
+.bgParallax > use:nth-child(2) {
+  animation-duration: 26s;
+}
+.bgParallax > use:nth-child(3) {
+  animation-duration: 34s;
+}
+.bgParallax > use:nth-child(4) {
+  animation-duration: 45s;
+}
+
+@keyframes bgWaveMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(176px);
+  }
+}
+
+.bgWavesTop {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 40vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  transform: scaleY(-1);
+}
+
+.bgParallaxTop > use {
+  animation: bgWaveMoveTop 30s linear infinite reverse;
+}
+.bgParallaxTop > use:nth-child(1) {
+  animation-duration: 20s;
+}
+.bgParallaxTop > use:nth-child(2) {
+  animation-duration: 28s;
+}
+.bgParallaxTop > use:nth-child(3) {
+  animation-duration: 36s;
+}
+.bgParallaxTop > use:nth-child(4) {
+  animation-duration: 48s;
+}
+
+@keyframes bgWaveMoveTop {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(176px);
+  }
 }
